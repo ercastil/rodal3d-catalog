@@ -46,15 +46,18 @@
 
       <div v-if="activeCloud" class="stand-hero-viewer">
         <iframe
+          :key="potreeSrc"
           class="potree-frame"
           :src="potreeSrc"
-          :title="`${s.name} Potree viewer`"
+          :title="`${s.name} ${sensorTab} Potree viewer`"
           allow="fullscreen"
         ></iframe>
       </div>
       <div v-else class="card stand-hero-fallback">
         <div class="kicker">point cloud</div>
-        <p class="kicker" style="margin-top: 10px">no Potree cloud yet</p>
+        <p class="kicker" style="margin-top: 10px">
+          no {{ sensorTab }} Potree cloud yet
+        </p>
       </div>
 
       <aside class="stand-info">
@@ -144,7 +147,54 @@
           </p>
           <p v-else class="kicker">no MLS for this stand</p>
           <div class="kicker" style="margin-top: 16px">archive</div>
-          <p class="kicker stand-access">
+          <template v-if="hasMlsArchive">
+            <p class="stand-access">
+              Restricted data. Links open Google Drive; only accounts already
+              granted access can open or download.
+            </p>
+            <p class="stand-access">
+              <a class="stand-mail" :href="`mailto:${siteMeta.contactEmail}`">{{
+                siteMeta.contactEmail
+              }}</a>
+            </p>
+            <table class="meta archive-table">
+              <tbody>
+                <tr v-for="p in mlsArchiveProducts" :key="p.code">
+                  <th>
+                    <a
+                      v-if="mlsHref(p.code)"
+                      class="archive-code"
+                      :href="mlsHref(p.code)"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >{{ p.code }}</a
+                    >
+                    <span v-else>{{ p.code }}</span>
+                  </th>
+                  <td>
+                    <div class="archive-row">
+                      <a
+                        v-if="mlsHref(p.code)"
+                        class="archive-link"
+                        :href="mlsHref(p.code)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >{{ p.hint }}</a
+                      >
+                      <span v-else class="archive-link">{{ p.hint }}</span>
+                      <span v-if="mlsSize(p.code)" class="archive-size">{{
+                        mlsSize(p.code)
+                      }}</span>
+                    </div>
+                    <code class="archive-path"
+                      >data/stands/{{ archiveDir }}/{{ p.path }}/</code
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </template>
+          <p v-else class="kicker stand-access">
             MLS archive not published yet.
           </p>
         </div>
@@ -222,6 +272,10 @@ import {
   tlsArchiveDirByStandId,
   tlsArchiveHref,
   tlsArchiveSize,
+  mlsArchiveProducts,
+  mlsArchiveDrive,
+  mlsArchiveHref,
+  mlsArchiveSize,
   ulsArchiveHref,
   ulsArchivePath,
   ulsArchiveSize,
@@ -271,10 +325,24 @@ const ulsPath = computed(() =>
 const ulsSize = computed(() =>
   s.value ? ulsArchiveSize(s.value.id) : null,
 );
-const activeCloud = computed(() => potreeClouds(s.value)[0] ?? null);
+const hasMlsArchive = computed(() =>
+  Boolean(s.value && mlsArchiveDrive[s.value.id]),
+);
+function mlsHref(code) {
+  return s.value ? mlsArchiveHref(s.value.id, code) : null;
+}
+function mlsSize(code) {
+  return s.value ? mlsArchiveSize(s.value.id, code) : null;
+}
+const activeCloud = computed(
+  () => potreeClouds(s.value, sensorTab.value)[0] ?? null,
+);
 const potreeSrc = computed(() =>
   activeCloud.value
-    ? potreeViewerUrl(activeCloud.value.metadataPath, `${s.value.name} TLS`)
+    ? potreeViewerUrl(
+        activeCloud.value.metadataPath,
+        `${s.value.name} ${sensorTab.value}`,
+      )
     : null,
 );
 </script>

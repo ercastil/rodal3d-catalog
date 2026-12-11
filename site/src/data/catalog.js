@@ -31,6 +31,10 @@ export const tlsArchiveDirByStandId = {
   oregon_01: "oregon",
   roble: "roble",
   tepa: "tepa",
+  lawson_02: "lawson_02",
+  nativo_01: "nativo_01",
+  experimento: "experimento",
+  rauli_02: "rauli_02",
 };
 
 function driveFile(id) {
@@ -120,7 +124,137 @@ export const tlsArchiveDrive = {
     L2Cn: driveFile("13q-L1IOiPsBmvKSAMQCWMBSRq5HB6W9I"),
     polygons: driveFolder("1p66mj8pOZdYgxd5d2Q89tE5Jvq_246F4"),
   },
+  lawson_02: {
+    RAW: driveFile("1cTdEH_xqTGm3M2EV72R5-SGr9Po2os8x"),
+    CLIP: driveFile("170Dh6ZrwLK9sQk1vQu_UsKhUBWpdaouU"),
+    L1: driveFile("17C4OiRMzNI7U2s2WHVy8jbO_7Dmp8hrf"),
+    L1n: driveFile("1XByRc7nv5P-NfMtnmCkRd7-_b9NPwEbM"),
+    L2A: driveFile("1cVQVI1-FQgJEUe-6OBOr0SN5X_8F1iFc"),
+    L2An: driveFile("1MLLuAkylTyAlwpWjvxmcB6Tvak7Q0HrZ"),
+    L2B: driveFile("1_KTyVmFbtTAioG8yovsXxDPLIZ-lsgvT"),
+    L2Bn: driveFile("1aJ5Wjv4BMGvimpgt6P0yc09FadP_Uzwi"),
+    L2C: driveFile("1BjXFVVhWPsIfRwJcq70Ibysth8BEjj5e"),
+    L2Cn: driveFile("1F4yVssEtdeba7LRStbBIEzSnm-JGkeEv"),
+    polygons: driveFolder("1wKfjQxBX9AAHWZsb48CGO6LeHna1caM_"),
+  },
+  nativo_01: {
+    RAW: driveFile("1dpCk-Z6v9-HrN38ZqC-03hq4zUUdUGC_"),
+    CLIP: driveFile("1AKJFrMlT9l8imHDuRBjW-gQ5IkPr1KMI"),
+    L1: driveFile("13rSUEQGInlx_1m4LalnKBzoMSXEAk2xs"),
+    L1n: driveFile("1-ac5Z3saDOpWRX1jn_3wqEF4EgAtIT_7"),
+    L2A: driveFile("1kZcsg-nyGm6w8YMLvHiXzSsijQPspjBS"),
+    L2An: driveFile("12aqrXtSqCr9F6ZH2gxcRwBurKvCqJ3ed"),
+    L2B: driveFile("1VZyfg8lOzxieqy3OmRJvezSRHpHgkwmJ"),
+    L2Bn: driveFile("1s8khat8c8QHmWtrT6GgQHdwprfFWz25U"),
+    L2C: driveFile("1IFEkx4pVtTjoSNpK5LJtS_gU0eoJLQ3I"),
+    L2Cn: driveFile("1unQKCnNIjjyBV6csCN7OXUdzkOnezt9y"),
+    polygons: driveFolder("19EEhWo-I3BECy0WqyqGheggdM6CDiH1p"),
+  },
+  experimento: {
+    RAW: driveFile("1tRDFlTMdy_CqoXzyy07dgf1qevyEQxAW"),
+    CLIP: driveFile("15CZNIgnYf779_hhQnCy-cKsDTrpAyiCK"),
+    L1: driveFile("1G-O5tHO2D48BI7SSCnlWtZfFJNWMBVUe"),
+    L1n: driveFile("1QdAT5PMg_6bc8RCuSjtBlcg-kDYWZRj3"),
+    L2A: driveFile("1XvOnD83_9tSph5KnouuUHhT6KC8p-LG2"),
+    L2An: driveFile("1iPWL3N0jjDtLEz5yibmSx0JfflrUe9fE"),
+    L2B: driveFile("1SeSAiJRrerANQK7WDYGWpnLp0xfweHCE"),
+    L2Bn: driveFile("1yhvyBI0Csnj3Qh77CcciOsEqFpidhTI_"),
+    L2C: driveFile("1yzbfSUOcEoekbP5kBTndGJbmPIxYT3Y7"),
+    L2Cn: driveFile("1TgAuT-pF5CD4WURWGgZHV_CklwlgwT5K"),
+    polygons: driveFolder("1Fy9jpM-4p7bwCP7Zv1itVeKeaZzgtM4I"),
+  },
+  rauli_02: {
+    RAW: driveFile("17nEiZUTNmNe-magyXPX-BiVT9wW09tSU"),
+    CLIP: driveFile("1RnGR2n4hq7dTUMhxNQiOyFfc-ygVgQQU"),
+    L1: driveFile("19vP85ZuGIRV8i-XfojjRX0yyZrYyH3kH"),
+    L1n: driveFile("1Xg3L98pux110_pQXnHQ9FdtroxM6icz-"),
+    L2A: driveFile("1qC0QkANQPj5LEW0KVhfyse-MLScNg_NI"),
+    L2An: driveFile("1NpIHcW4t0pol1KILZg6OIExCWqnXZBYm"),
+    L2B: driveFile("1o5n4TqPsewcswze1GjkP1zaphRFlvmY8"),
+    L2Bn: driveFile("13sFUMBHvRRC9u8IiDR4UJPRslU5qNCZz"),
+    L2C: driveFile("1WV04Qi_2Y1RYH3cIdJ9aj83TBwq_AoVR"),
+    L2Cn: driveFile("1mt4vCLnZYcY3zb3SMPHys8PrgM0hQgil"),
+    polygons: driveFolder("1--UKJ89czFU2rO2IBZHVOjzHyvOLaAwp"),
+  },
 };
+
+/** MLS products registered to the TLS cloud. */
+export const mlsArchiveProducts = [
+  { code: "REG", path: "MLS/registered", hint: "co-registered to TLS" },
+  { code: "CLIP", path: "MLS/clip", hint: "clipped to plot" },
+  { code: "CLIPn", path: "MLS/clipn", hint: "CLIP, height above ground" },
+];
+
+/** Same shape as tlsArchiveDrive: { standId: { code: driveFile(id) } }. */
+export const mlsArchiveDrive = {
+  ruil: {
+    REG: driveFile("10l7pj-tFvmV114nxIbcTr6z3mNo05dP0"),
+    CLIP: driveFile("1zu_nhrPP5-8qtyZbYoNAIcIDhB_ZDtCg"),
+    CLIPn: driveFile("1j4scDLsEz8LcrQxtn8I-Pdb0pjoL26Gc"),
+  },
+  alerce: {
+    REG: driveFile("19lUDH3ySFZRbsF9bHP8SMMlWiT6t4WYf"),
+    CLIP: driveFile("12N98yZrHz3HFw3WSpFNyOH5OwYcyUUbS"),
+    CLIPn: driveFile("1CSmTMfq36FqjVDz5A5Wy_WsGxKm1bk_v"),
+  },
+  lawson_01: {
+    REG: driveFile("1FA1oz04fQRXZY2OzC51YPZV6V2iayfWR"),
+    CLIP: driveFile("1YOXqVuPov-NEO3qKajfQE-tXM6SWb_OB"),
+    CLIPn: driveFile("1594oM55hAOzXpNP9O6KXewSIpGti2uCz"),
+  },
+  oregon_01: {
+    REG: driveFile("1NpDvtkSaMDZ4p3AIdcsNu8ufgD3k0APz"),
+    CLIP: driveFile("1z-dar0oveYBzttDJ-bb0RQ8n3gBaMfzN"),
+    CLIPn: driveFile("1awi9GurDSNapQlnJEl_h96vGFkSvSGwc"),
+  },
+  roble: {
+    REG: driveFile("1GmFup27QMIyIVmZyxhFh9n4xAUEMU9S4"),
+    CLIP: driveFile("1vUO_j_KGC9SVkOoUSn_0Jvv21eLZetCW"),
+    CLIPn: driveFile("1QNJdXY-_t8r0UFDKCH46bQf40VtyazNj"),
+  },
+  tepa: {
+    REG: driveFile("1s0SUmL83iSeRBOgYMASa9-oh8Df7-Hh0"),
+    CLIP: driveFile("1EaxOco07PcDG7UHSBRYFHVXkVuqxrDzb"),
+    CLIPn: driveFile("1TDHyNf9JtKKk3ZA0nAO0v8qcGGKnkCZD"),
+  },
+  lawson_02: {
+    REG: driveFile("1JS9rA7PbefV05IaK3G5hbC7lPzuc3b7u"),
+    CLIP: driveFile("1ZU7UIRXCShfFHzh2Kr1GIsdkppyVvD09"),
+    CLIPn: driveFile("1Hcz4kca_ZJwYGC9aLFl0vQOnpQ6xB2R4"),
+  },
+  nativo_01: {
+    REG: driveFile("1Sw0is90uA3pwAkRLO0BGSnBBfiuUPCqN"),
+    CLIP: driveFile("1lSUzhTYbfV-JBcPZozZfB9d3-AwKw61B"),
+    CLIPn: driveFile("1QtoYm85K_m36z5pvJIC2qUw5lurCoiVk"),
+  },
+  experimento: {
+    REG: driveFile("17wfXfERDjJyhG9iF30u8DtIMk53D9unQ"),
+    CLIP: driveFile("1TOlouPTHlR9i-JvvlxJEbraXlT8YA-XH"),
+    CLIPn: driveFile("1Fujz7tZN6mqkVZnSlwlF00fYUVtiwjJu"),
+  },
+};
+export const mlsArchiveSizes = {
+  ruil: { REG: "761M", CLIP: "375M", CLIPn: "379M" },
+  alerce: { REG: "517M", CLIP: "275M", CLIPn: "277M" },
+  lawson_01: { REG: "516M", CLIP: "356M", CLIPn: "361M" },
+  oregon_01: { REG: "663M", CLIP: "341M", CLIPn: "345M" },
+  roble: { REG: "764M", CLIP: "385M", CLIPn: "390M" },
+  tepa: { REG: "767M", CLIP: "278M", CLIPn: "283M" },
+  lawson_02: { REG: "363M", CLIP: "211M", CLIPn: "214M" },
+  nativo_01: { REG: "528M", CLIP: "328M", CLIPn: "331M" },
+  experimento: { REG: "1.9G", CLIP: "508M", CLIPn: "512M" },
+};
+
+export function mlsArchiveHref(standId, code) {
+  const entry = mlsArchiveDrive[standId]?.[code];
+  return entry?.id
+    ? `https://drive.google.com/file/d/${entry.id}/view`
+    : null;
+}
+
+export function mlsArchiveSize(standId, code) {
+  return mlsArchiveSizes[standId]?.[code] ?? null;
+}
 
 export function tlsArchiveHref(standId, code) {
   const entry = tlsArchiveDrive[standId]?.[code];
@@ -162,6 +296,18 @@ export const tlsArchiveSizes = {
     RAW: "13G", CLIP: "7.4G", L1: "1.0G", L1n: "1.0G",
     L2A: "240M", L2An: "245M", L2B: "236M", L2Bn: "241M",
     L2C: "231M", L2Cn: "236M", polygons: "220K",
+  },
+  lawson_02: {
+    RAW: "4.0G", CLIP: "4.0G", L1: "543M", L1n: "550M", L2A: "130M", L2An: "131M", L2B: "123M", L2Bn: "124M", L2C: "123M", L2Cn: "125M", polygons: "96K",
+  },
+  nativo_01: {
+    RAW: "9.5G", CLIP: "6.7G", L1: "876M", L1n: "888M", L2A: "204M", L2An: "207M", L2B: "198M", L2Bn: "200M", L2C: "199M", L2Cn: "202M", polygons: "96K",
+  },
+  experimento: {
+    RAW: "10.9G", CLIP: "6.2G", L1: "835M", L1n: "849M", L2A: "199M", L2An: "202M", L2B: "190M", L2Bn: "192M", L2C: "181M", L2Cn: "184M", polygons: "96K",
+  },
+  rauli_02: {
+    RAW: "12.8G", CLIP: "13.9G", L1: "1.8G", L1n: "1.9G", L2A: "444M", L2An: "456M", L2B: "420M", L2Bn: "430M", L2C: "426M", L2Cn: "436M", polygons: "96K",
   },
 };
 
@@ -285,10 +431,13 @@ export function potreeViewerUrl(metadataPath, title, { gui = false } = {}) {
   return `${r2PublicBase}/potree-app/index.html?${q.toString()}`;
 }
 
-export function potreeClouds(stand) {
+/** Potree clouds of one sensor. Entries without `sensor` are TLS. */
+export function potreeClouds(stand, sensor = "TLS") {
   const p = stand?.potree;
   if (!p) return [];
-  const list = Array.isArray(p) ? p : [p];
+  const list = (Array.isArray(p) ? p : [p]).filter(
+    (c) => (c.sensor ?? "TLS") === sensor,
+  );
   const ten = list.filter((c) => /10%/.test(c.label));
   return ten.length ? ten : list;
 }
@@ -338,6 +487,7 @@ export const stands = [
         label: "TLS curvature thinning 10%",
         metadataPath: "/stands/ruil/metadata.json",
       },
+      { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/ruil/mls/metadata.json" },
     ],
   },
   {
@@ -389,6 +539,7 @@ export const stands = [
         label: "TLS curvature thinning 10%",
         metadataPath: "/stands/lawson_01/metadata.json",
       },
+      { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/lawson_01/mls/metadata.json" },
     ],
   },
   {
@@ -402,14 +553,18 @@ export const stands = [
     areaHa: 0.09,
     scan: { tls: "2025-02-19", mls: "2025-02", uls: "2025-02-19" },
     sizesGb: { tls: 4.1, mls: 0.36, uls: 1.1 },
-    stages: { raw: "done", normalized: "todo", segmented: "todo" },
+    stages: { raw: "done", normalized: "done", segmented: "todo" },
     files: {
       TLS: ["raw/2025-02-19_lawson_02_0005m_32718.laz"],
       MLS: ["raw/Lawson2_Optimized.laz"],
       ULS: ["raw/campaign_250219_lawson_1_2/"],
     },
-    products: [],
+    products: ["RAW", "CLIP", "L1", "L2A", "L2B", "L2C", "DTM"],
     experiments: [],
+    potree: [
+      { label: "TLS voxel thinning", metadataPath: "/stands/lawson_02/metadata.json" },
+      { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/lawson_02/mls/metadata.json" },
+    ],
   },
   {
     id: "oregon_01",
@@ -439,6 +594,7 @@ export const stands = [
         label: "TLS curvature thinning 10%",
         metadataPath: "/stands/oregon_01/metadata.json",
       },
+      { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/oregon_01/mls/metadata.json" },
     ],
   },
   {
@@ -488,6 +644,7 @@ export const stands = [
         label: "TLS curvature thinning 10%",
         metadataPath: "/stands/roble/metadata.json",
       },
+      { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/roble/mls/metadata.json" },
     ],
   },
   {
@@ -519,14 +676,17 @@ export const stands = [
     areaHa: 0.2,
     scan: { tls: "2025-02-24", mls: null, uls: "2025-02-24" },
     sizesGb: { tls: 13, mls: 0, uls: 17 },
-    stages: { raw: "done", normalized: "todo", segmented: "todo" },
+    stages: { raw: "done", normalized: "done", segmented: "todo" },
     files: {
       TLS: ["raw/2025-02-24_rauli_02_0005m_32718.laz"],
       MLS: [],
       ULS: ["raw/campaign_250221_rauli_02/"],
     },
-    products: [],
+    products: ["RAW", "CLIP", "L1", "L2A", "L2B", "L2C", "DTM"],
     experiments: [],
+    potree: [
+      { label: "TLS voxel thinning", metadataPath: "/stands/rauli_02/metadata.json" },
+    ],
   },
   {
     id: "tepa",
@@ -551,6 +711,7 @@ export const stands = [
         label: "TLS curvature thinning 10%",
         metadataPath: "/stands/tepa/metadata.json",
       },
+      { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/tepa/mls/metadata.json" },
     ],
   },
   {
@@ -576,6 +737,7 @@ export const stands = [
         label: "TLS curvature thinning 10%",
         metadataPath: "/stands/alerce/metadata.json",
       },
+      { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/alerce/mls/metadata.json" },
     ],
   },
   {
@@ -594,8 +756,12 @@ export const stands = [
       MLS: ["raw/Nativo1_Optimized.laz"],
       ULS: ["raw/campaign_250226_nativo01/", "derived/nativo_01_uls.laz"],
     },
-    products: ["DTM", "thinning 30%"],
+    products: ["RAW", "CLIP", "L1", "L2A", "L2B", "L2C", "DTM"],
     experiments: [],
+    potree: [
+      { label: "TLS voxel thinning", metadataPath: "/stands/nativo_01/metadata.json" },
+      { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/nativo_01/mls/metadata.json" },
+    ],
   },
   {
     id: "nativo_02",
@@ -626,14 +792,18 @@ export const stands = [
     areaHa: 0.15,
     scan: { tls: "2025-02-26", mls: "2025-02", uls: "2025-02-26" },
     sizesGb: { tls: 11, mls: 5.5, uls: 8.6 },
-    stages: { raw: "done", normalized: "todo", segmented: "todo" },
+    stages: { raw: "done", normalized: "done", segmented: "todo" },
     files: {
       TLS: ["raw/2025-02-26_experimento_0005m_32718.laz"],
       MLS: ["raw/experiment/"],
       ULS: ["raw/campaign_250226_experiment/"],
     },
-    products: [],
+    products: ["RAW", "CLIP", "L1", "L2A", "L2B", "L2C", "DTM"],
     experiments: [],
+    potree: [
+      { label: "TLS voxel thinning", metadataPath: "/stands/experimento/metadata.json" },
+      { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/experimento/mls/metadata.json" },
+    ],
   },
 ];
 
