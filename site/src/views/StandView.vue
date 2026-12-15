@@ -244,6 +244,40 @@
                     <code class="archive-path">{{ ulsPath }}</code>
                   </td>
                 </tr>
+                <template v-if="hasUlsProducts">
+                  <tr v-for="p in ulsArchiveProducts" :key="p.code">
+                    <th>
+                      <a
+                        v-if="ulsProductHref(p.code)"
+                        class="archive-code"
+                        :href="ulsProductHref(p.code)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >{{ p.code }}</a
+                      >
+                      <span v-else>{{ p.code }}</span>
+                    </th>
+                    <td>
+                      <div class="archive-row">
+                        <a
+                          v-if="ulsProductHref(p.code)"
+                          class="archive-link"
+                          :href="ulsProductHref(p.code)"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          >{{ p.hint }}</a
+                        >
+                        <span v-else class="archive-link">{{ p.hint }}</span>
+                        <span v-if="ulsProductSize(p.code)" class="archive-size">{{
+                          ulsProductSize(p.code)
+                        }}</span>
+                      </div>
+                      <code class="archive-path"
+                        >ULS/{{ s.id }}/{{ p.path }}/</code
+                      >
+                    </td>
+                  </tr>
+                </template>
               </tbody>
             </table>
           </template>
@@ -279,6 +313,10 @@ import {
   ulsArchiveHref,
   ulsArchivePath,
   ulsArchiveSize,
+  ulsArchiveProducts,
+  ulsArchiveDrive,
+  ulsProductHref as ulsProductHrefFor,
+  ulsProductSize as ulsProductSizeFor,
   isPublishedStand,
 } from "../data/catalog.js";
 import { standFieldStats, standDistributions } from "../data/standStats.js";
@@ -325,6 +363,15 @@ const ulsPath = computed(() =>
 const ulsSize = computed(() =>
   s.value ? ulsArchiveSize(s.value.id) : null,
 );
+const hasUlsProducts = computed(() =>
+  Boolean(s.value && ulsArchiveDrive[s.value.id]),
+);
+function ulsProductHref(code) {
+  return s.value ? ulsProductHrefFor(s.value.id, code) : null;
+}
+function ulsProductSize(code) {
+  return s.value ? ulsProductSizeFor(s.value.id, code) : null;
+}
 const hasMlsArchive = computed(() =>
   Boolean(s.value && mlsArchiveDrive[s.value.id]),
 );

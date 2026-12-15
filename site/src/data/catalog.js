@@ -419,6 +419,66 @@ export function ulsArchiveSize(standId) {
   return camp ? ulsArchiveCampaigns[camp]?.size ?? null : null;
 }
 
+/** ULS products registered to the TLS cloud, under ULS/{stand}/ on Drive. */
+export const ulsArchiveProducts = [
+  { code: "REG", path: "registered", hint: "co-registered to TLS" },
+  { code: "CLIP", path: "clip", hint: "clipped to plot" },
+  { code: "CLIPn", path: "clipn", hint: "CLIP, height above ground" },
+];
+
+/** Same shape as mlsArchiveDrive: { standId: { code: driveFile(id) } }. */
+export const ulsArchiveDrive = {
+  alerce: {
+    REG: driveFile("1AwruMHQwS94F-sW3HbXDtdtGDWEKHg6e"),
+    CLIP: driveFile("1_IuBprZvDEwwYcPKq2Rl_TIfSTwSBkVc"),
+    CLIPn: driveFile("1KJvI3eIQvhnV1f8xtz0TxTCpH6GpBsiE"),
+  },
+  lawson_01: {
+    REG: driveFile("1XCS2IwUCkjUZfzsRBPlcfLl9rxrc8n73"),
+    CLIP: driveFile("1BcIGuTDXU0zKQUMBTWeHHMgMX5PXJ0w-"),
+    CLIPn: driveFile("1cAATavOTXzmgsO43ZNMEV6vIubJ0u_oM"),
+  },
+  roble: {
+    REG: driveFile("1hwjoZdnzTlk0_bZU-wpB2u_Pxc-ih_Qk"),
+    CLIP: driveFile("1nNMoO6N42psjOQ3fjMAPwMeNsqx0WmWA"),
+    CLIPn: driveFile("1Hb4BQ0BhBjFg9dD7xscEtpK6YuVG-z3I"),
+  },
+  tepa: {
+    REG: driveFile("1BNNu-SU0Qoo0LOfQhXt07b9MJ6DqiIC0"),
+    CLIP: driveFile("1H82e1DJKOk7khPCQhmeQk2mUv9lQzbVe"),
+    CLIPn: driveFile("1WaqayapmNHwQsvKX085ZdcZpJarH7p_5"),
+  },
+  nativo_01: {
+    REG: driveFile("1KDJIvDM06wAkqCujtBcCj-QQcUp8om8N"),
+    CLIP: driveFile("1SHT59J3mvmW3rO4p5gUDyo3kOl926Drf"),
+    CLIPn: driveFile("1_2kJVtCorM62p5CYcBtdMzJdwifpc1CA"),
+  },
+  experimento: {
+    REG: driveFile("1IWRwnIGalWiYoKEiFU04NrGvgbbieIop"),
+    CLIP: driveFile("1xiuloOQAEY92GFYEhUZjAG3viAEehGVQ"),
+    CLIPn: driveFile("1kug2UoG1S9ZpSuHBkmPJifSejfX9Ff3d"),
+  },
+};
+export const ulsArchiveSizes = {
+  alerce: { REG: "202M", CLIP: "11M", CLIPn: "11M" },
+  lawson_01: { REG: "958M", CLIP: "41M", CLIPn: "41M" },
+  roble: { REG: "1.7G", CLIP: "225M", CLIPn: "225M" },
+  tepa: { REG: "967M", CLIP: "93M", CLIPn: "93M" },
+  nativo_01: { REG: "1.2G", CLIP: "38M", CLIPn: "38M" },
+  experimento: { REG: "601M", CLIP: "43M", CLIPn: "43M" },
+};
+
+export function ulsProductHref(standId, code) {
+  const entry = ulsArchiveDrive[standId]?.[code];
+  return entry?.id
+    ? `https://drive.google.com/file/d/${entry.id}/view`
+    : null;
+}
+
+export function ulsProductSize(standId, code) {
+  return ulsArchiveSizes[standId]?.[code] ?? null;
+}
+
 /** Public R2 development URL (rate-limited; swap for a custom domain later). */
 export const r2PublicBase =
   "https://pub-394184f1266c46d1b234a4b7f925fff2.r2.dev";
@@ -540,6 +600,7 @@ export const stands = [
         metadataPath: "/stands/lawson_01/metadata.json",
       },
       { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/lawson_01/mls/metadata.json" },
+      { sensor: "ULS", label: "ULS co-registered", metadataPath: "/stands/lawson_01/uls/metadata.json" },
     ],
   },
   {
@@ -645,6 +706,7 @@ export const stands = [
         metadataPath: "/stands/roble/metadata.json",
       },
       { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/roble/mls/metadata.json" },
+      { sensor: "ULS", label: "ULS co-registered", metadataPath: "/stands/roble/uls/metadata.json" },
     ],
   },
   {
@@ -712,6 +774,7 @@ export const stands = [
         metadataPath: "/stands/tepa/metadata.json",
       },
       { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/tepa/mls/metadata.json" },
+      { sensor: "ULS", label: "ULS co-registered", metadataPath: "/stands/tepa/uls/metadata.json" },
     ],
   },
   {
@@ -738,6 +801,7 @@ export const stands = [
         metadataPath: "/stands/alerce/metadata.json",
       },
       { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/alerce/mls/metadata.json" },
+      { sensor: "ULS", label: "ULS co-registered", metadataPath: "/stands/alerce/uls/metadata.json" },
     ],
   },
   {
@@ -761,6 +825,7 @@ export const stands = [
     potree: [
       { label: "TLS voxel thinning", metadataPath: "/stands/nativo_01/metadata.json" },
       { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/nativo_01/mls/metadata.json" },
+      { sensor: "ULS", label: "ULS co-registered", metadataPath: "/stands/nativo_01/uls/metadata.json" },
     ],
   },
   {
@@ -803,6 +868,7 @@ export const stands = [
     potree: [
       { label: "TLS voxel thinning", metadataPath: "/stands/experimento/metadata.json" },
       { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/experimento/mls/metadata.json" },
+      { sensor: "ULS", label: "ULS co-registered", metadataPath: "/stands/experimento/uls/metadata.json" },
     ],
   },
 ];
