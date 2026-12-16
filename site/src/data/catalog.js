@@ -458,6 +458,21 @@ export const ulsArchiveDrive = {
     CLIP: driveFile("1xiuloOQAEY92GFYEhUZjAG3viAEehGVQ"),
     CLIPn: driveFile("1kug2UoG1S9ZpSuHBkmPJifSejfX9Ff3d"),
   },
+  ruil: {
+    REG: driveFile("12B58GdKCd1QY1BmV1TZNW-R4YNG1jQN9"),
+    CLIP: driveFile("1iJJWrxLWzNLhg55nQy7N18VUxVdamYH0"),
+    CLIPn: driveFile("1LQ-r0bns3U-_iukGfbtnsIoIHdCqeBT6"),
+  },
+  lawson_02: {
+    REG: driveFile("1gGY05fsm3y7PlrXDIl8EJmlvbs43GK_L"),
+    CLIP: driveFile("11hs8BqqLlJmynZYEVoDtVznJYw_CFCEm"),
+    CLIPn: driveFile("1qCEWZFWliC_3QqCEWT2QNRiTnJFUoBUE"),
+  },
+  oregon_01: {
+    REG: driveFile("1onj_eFk7UY3Wf8IEMXvQ69xh2W1GEdEz"),
+    CLIP: driveFile("1GNtre2uuAem6fh0PRMmvbPynKN53QECg"),
+    CLIPn: driveFile("1895475byZDnGbpzYQzNhLRDCEbQJ01cn"),
+  },
 };
 export const ulsArchiveSizes = {
   alerce: { REG: "202M", CLIP: "11M", CLIPn: "11M" },
@@ -466,6 +481,9 @@ export const ulsArchiveSizes = {
   tepa: { REG: "967M", CLIP: "93M", CLIPn: "93M" },
   nativo_01: { REG: "1.2G", CLIP: "38M", CLIPn: "38M" },
   experimento: { REG: "601M", CLIP: "43M", CLIPn: "43M" },
+  ruil: { REG: "104M", CLIP: "8.1M", CLIPn: "8.1M" },
+  lawson_02: { REG: "1.1G", CLIP: "33M", CLIPn: "33M" },
+  oregon_01: { REG: "2.9G", CLIP: "74M", CLIPn: "74M" },
 };
 
 export function ulsProductHref(standId, code) {
@@ -548,6 +566,7 @@ export const stands = [
         metadataPath: "/stands/ruil/metadata.json",
       },
       { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/ruil/mls/metadata.json" },
+      { sensor: "ULS", label: "ULS co-registered", metadataPath: "/stands/ruil/uls/metadata.json" },
     ],
   },
   {
@@ -625,6 +644,7 @@ export const stands = [
     potree: [
       { label: "TLS voxel thinning", metadataPath: "/stands/lawson_02/metadata.json" },
       { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/lawson_02/mls/metadata.json" },
+      { sensor: "ULS", label: "ULS co-registered", metadataPath: "/stands/lawson_02/uls/metadata.json" },
     ],
   },
   {
@@ -656,6 +676,7 @@ export const stands = [
         metadataPath: "/stands/oregon_01/metadata.json",
       },
       { sensor: "MLS", label: "MLS co-registered", metadataPath: "/stands/oregon_01/mls/metadata.json" },
+      { sensor: "ULS", label: "ULS co-registered", metadataPath: "/stands/oregon_01/uls/metadata.json" },
     ],
   },
   {
