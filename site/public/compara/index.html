@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Comparador TLS MLS ULS</title>
+<meta name="claude:search" content="Herramienta para comparar nubes LiDAR terrestre, móvil y de dron por rodal. Muestra mapas de calor de densidad de cada sensor sobre la nube completa con la envolvente y el polígono de recorte, una planta del rodal por altura con deslizadores de altura y grosor, y para cada fuste cortes transversales y perfiles verticales XZ e YZ por sensor, sincronizados. Fondo azul profundo con puntos de colores por sensor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0e2f52;--line:#24507c;--ink:#f2f7fb;--mute:#9fb9d0;--sky:#8fd3ff;--pink:#ff5c8a;
+--tls:#8fd3ff;--mls:#ff5c8a;--uls:#c6f432}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.alt{background:#08203a}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 8px}
+h2{font-weight:600;font-size:22px;margin:0 0 4px}
+h3{font-weight:600;font-size:17px;margin:14px 0 6px}
+p{margin:0 0 12px;color:var(--mute);max-width:75ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--sky);color:#0a2540;border-color:var(--sky);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);margin:16px 0 0}
+.figs div{background:var(--bg);padding:10px 12px}
+.figs b{display:block;font-size:26px;font-weight:300}
+.figs span{color:var(--mute);font-size:14px}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){.g3{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;background:#071b30;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+figcaption{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
+figcaption b{color:var(--ink);font-weight:600}
+canvas{display:block;width:100%;touch-action:none}
+.sq{aspect-ratio:1}.tall{aspect-ratio:2/3}.wide{aspect-ratio:16/10}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+label.ck{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:15px}
+label.ck input{width:18px;height:18px;accent-color:var(--sky)}
+.slider{display:grid;grid-template-columns:10em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:6px 0}
+@media(max-width:500px){.slider{grid-template-columns:minmax(0,1fr) 5em}.slider label{grid-column:1/-1}}
+.slider input{width:100%;accent-color:var(--pink);height:32px}
+.slider output{font-variant-numeric:tabular-nums;font-weight:600}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:6px 12px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:400}
+#status{color:var(--sky);font-size:15px;min-height:1.5em}
+#gate{position:fixed;inset:0;z-index:10;background:var(--bg);display:grid;place-items:center;padding:16px}
+#gate[hidden]{display:none}
+#gate form{width:min(380px,100%);display:grid;gap:12px}
+#gate input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
+#gate button{background:var(--sky);color:#0a2540;font-weight:600;border-color:var(--sky)}
+#gerr{color:var(--pink);min-height:1.5em;margin:0}
+.back{color:var(--sky);text-decoration:none;font-size:15px}
+</style>
+</head>
+<body>
+<div id="gate"><form id="gform" autocomplete="on">
+<h1 style="font-size:36px">Comparador TLS, MLS y ULS</h1>
+<p>Acceso restringido. Los datos están cifrados y se descifran en este navegador con tus credenciales.</p>
+<label for="gu">Usuario</label><input id="gu" name="username" autocomplete="username" required>
+<label for="gp">Contraseña</label><input id="gp" name="password" type="password" autocomplete="current-password" required>
+<button type="submit" id="gb">Entrar</button>
+<p id="gerr" role="alert"></p>
+<a class="back" href="../">← Volver al catálogo</a>
+</form></div>
+<header class="band">
+<div class="wrap">
+<a class="back" href="../">← Catálogo RODAL3D</a>
+<h1>Comparador TLS, MLS y ULS</h1>
+<p>Rodales de Frutillar, EPSG:32718. Alturas sobre el DTM del TLS en los tres sensores. Elige un rodal; luego un fuste en la planta o en la lista.</p>
+<div class="row" id="stands" role="group" aria-label="Rodal"></div>
+<div id="status" role="status"></div>
+<div class="figs" id="figs"></div>
+<div class="row" id="sens" style="margin-top:14px"></div>
+</div>
+</header>
+
+<section class="band alt">
+<div class="wrap">
+<h2>Cobertura de cada sensor</h2>
+<p>Nube completa de cada sensor: TLS RAW; MLS y ULS registrados sin recortar (sus RAW están en coordenadas locales). Puntos por celda en escala logarítmica, cada sensor escalado a su propio máximo. Línea punteada: envolvente convexa de la unión de los tres. Línea blanca: polígono de recorte. Arrastra para mover; rueda o botones para acercar.</p>
+<div class="row" style="margin-bottom:10px"><button id="hz-in" aria-label="Acercar">+</button><button id="hz-out" aria-label="Alejar">−</button><button id="hz-fit">Ajustar a la envolvente</button><button id="hz-poly">Ajustar al polígono</button></div>
+<div class="grid g4" id="heats"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Planta del rodal por altura</h2>
+<p id="bandtxt"></p>
+<div class="slider"><label for="bh">Altura</label><input type="range" id="bh" min="0.1" max="45" step="0.05" value="1.3"><output id="bhv"></output></div>
+<div class="slider"><label for="bt">Grosor de la franja</label><input type="range" id="bt" min="2" max="100" step="1" value="20"><output id="btv"></output></div>
+<div class="row" style="margin:6px 0 10px"><button id="bz-in" aria-label="Acercar">+</button><button id="bz-out" aria-label="Alejar">−</button><button id="bz-fit">Ajustar</button><label class="ck"><input type="checkbox" id="marks" checked>Fustes y árboles de terreno</label></div>
+<figure><canvas id="bandc" class="wide" aria-label="Planta del rodal a la altura elegida con los tres sensores; clic para elegir un fuste"></canvas></figure>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<div class="row" style="justify-content:space-between">
+<h2 id="stitle">Fuste</h2>
+<div class="row"><button id="prev" aria-label="Fuste anterior">‹</button><select id="tsel" aria-label="Fuste"></select><button id="next" aria-label="Fuste siguiente">›</button></div>
+</div>
+<p id="sinfo"></p>
+<div class="slider"><label for="h">Altura del corte</label><input type="range" id="h" min="0.1" max="45" step="0.05" value="1.3"><output id="hv"></output></div>
+<div class="slider"><label for="t">Grosor del corte</label><input type="range" id="t" min="2" max="60" step="1" value="10"><output id="tv"></output></div>
+<h3>Cortes transversales</h3>
+<div class="grid g3" id="secs"></div>
+<h3>Perfiles verticales</h3>
+<div class="slider"><label for="w">Ancho de los perfiles</label><input type="range" id="w" min="5" max="120" step="5" value="30"><output id="wv"></output></div>
+<div class="row" style="margin-bottom:10px" role="group" aria-label="Rango vertical"><button id="zall" aria-pressed="true">0 a 20 m</button><button id="zloc" aria-pressed="false">±2 m del corte, escala real</button></div>
+<div class="grid g3" id="xzs"></div>
+<div class="grid g3" id="yzs" style="margin-top:12px"></div>
+<p class="note">XZ: franja en Y alrededor del fuste; YZ: franja en X. En la vista completa la escala horizontal está ampliada. Clic en un perfil para llevar el corte a esa altura.</p>
+<div class="scroll" style="margin-top:14px"><table id="tab"></table></div>
+</div>
+</section>
+
+<script>
+{
+const IDS=["ruil","alerce","lawson_01","lawson_02","oregon_01","roble","tepa","nativo_01","experimento","rauli_02"];
+const S=["TLS","MLS","ULS"];
+const css=getComputedStyle(document.documentElement);
+const COL=S.map(s=>css.getPropertyValue("--"+s.toLowerCase()).trim());
+const RGB=COL.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(v,d=0)=>v==null||!isFinite(v)?"—":v.toLocaleString("es-CL",{minimumFractionDigits:d,maximumFractionDigits:d});
+const on=[true,true,true];
+const BG=[7,27,48];
+let D=null,cur=null,colCache={},layCache={},sel=0,zmode="all",colData=null;
+const DPR=()=>devicePixelRatio||1;
+
+function fit(c){const r=c.getBoundingClientRect(),d=DPR(),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h}return[w,h,d]}
+function splat(img,w,h,px,py,rgb,a){const d=img.data;for(let i=0;i<px.length;i++){const x=px[i]|0,y=py[i]|0;if(x<0||y<0||x>=w-1||y>=h-1)continue;for(const o of [0,1,w,w+1]){const k=(y*w+x+o)*4;d[k]=d[k]*(1-a)+rgb[0]*a;d[k+1]=d[k+1]*(1-a)+rgb[1]*a;d[k+2]=d[k+2]*(1-a)+rgb[2]*a}}}
+function blank(ctx,w,h){const img=ctx.createImageData(w,h),d=img.data;for(let i=0;i<d.length;i+=4){d[i]=BG[0];d[i+1]=BG[1];d[i+2]=BG[2];d[i+3]=255}return img}
+function txt(ctx,s,x,y,size=13,col="#9fb9d0"){ctx.fillStyle=col;ctx.font=`${size*DPR()}px Hanken Grotesk, sans-serif`;ctx.fillText(s,x,y)}
+const DATA="https://pub-394184f1266c46d1b234a4b7f925fff2.r2.dev/compara";
+let KEY=null;
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const dec=(k,u)=>crypto.subtle.decrypt({name:"AES-GCM",iv:u.subarray(0,12)},k,u.subarray(12));
+async function deriveKey(user,pass){
+  const kdf=await (await fetch(DATA+"/kdf.json",{cache:"no-store"})).json();
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(user+":"+pass),"PBKDF2",false,["deriveKey"]);
+  const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:unb64(kdf.salt),iterations:kdf.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},true,["decrypt"]);
+  await dec(k,unb64(kdf.check));return k}
+async function raw(url,label){const r=await fetch(`${DATA}/${url}.enc`);if(!r.ok)throw new Error(url+" "+r.status);const rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$("status").textContent=`Cargando ${label||url.split("/").pop()}: ${fmt(got/1048576,1)} MB`}
+  const b=new Uint8Array(got);let o=0;for(const p of parts){b.set(p,o);o+=p.length}$("status").textContent="";return dec(KEY,b)}
+async function bin(url,T,label){return new T(await raw(url,label))}
+
+/* vistas en planta: centro (m) y escala (px/m) */
+const view=()=>({cx:0,cy:0,s:1});
+const toPx=(v,c,x,y)=>[(x-v.cx)*v.s+c.width/2,c.height/2-(y-v.cy)*v.s];
+const toM=(v,c,px,py)=>[(px-c.width/2)/v.s+v.cx,v.cy-(py-c.height/2)/v.s];
+function fitBox(v,c,x0,y0,x1,y1){fit(c);v.s=Math.min(c.width/(x1-x0),c.height/(y1-y0))*0.95;v.cx=(x0+x1)/2;v.cy=(y0+y1)/2}
+function panzoom(cs,v,redraw,onclick){
+  for(const c of cs){let drag=null,moved=0;
+    c.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];moved=0;c.setPointerCapture(e.pointerId)});
+    c.addEventListener("pointermove",e=>{if(!drag)return;const d=DPR(),dx=(e.clientX-drag[0])*d,dy=(e.clientY-drag[1])*d;moved+=Math.abs(dx)+Math.abs(dy);v.cx-=dx/v.s;v.cy+=dy/v.s;drag=[e.clientX,e.clientY];redraw()});
+    c.addEventListener("pointerup",e=>{if(drag&&moved<6&&onclick){const r=c.getBoundingClientRect(),d=DPR();onclick(...toM(v,c,(e.clientX-r.left)*d,(e.clientY-r.top)*d))}drag=null});
+    c.addEventListener("wheel",e=>{e.preventDefault();const r=c.getBoundingClientRect(),d=DPR(),px=(e.clientX-r.left)*d,py=(e.clientY-r.top)*d,[mx,my]=toM(v,c,px,py);v.s*=e.deltaY<0?1.25:0.8;v.cx=mx-(px-c.width/2)/v.s;v.cy=my+(py-c.height/2)/v.s;redraw()},{passive:false});
+  }}
+function path(ctx,v,c,pts){ctx.beginPath();pts.forEach(([x,y],i)=>{const[px,py]=toPx(v,c,x,y);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.closePath()}
+function polyBox(){const xs=D.poligono.map(p=>p[0]),ys=D.poligono.map(p=>p[1]);return[Math.min(...xs)-2,Math.min(...ys)-2,Math.max(...xs)+2,Math.max(...ys)+2]}
+
+/* ---------- controles generales ---------- */
+$("stands").innerHTML=IDS.map(id=>`<button id="st-${id}" data-id="${id}" aria-pressed="false">${id}</button>`).join("");
+$("stands").addEventListener("click",e=>{const b=e.target.closest("button");if(b)load(b.dataset.id)});
+$("sens").innerHTML=S.map((s,i)=>`<label class="ck"><input type="checkbox" id="on-${s}" checked><span class="dot" style="background:${COL[i]}"></span>${s}</label>`).join("");
+S.forEach((s,i)=>$("on-"+s).addEventListener("change",e=>{on[i]=e.target.checked;drawBand();drawStem()}));
+
+/* ---------- cobertura ---------- */
+const HV=view();let heatImgs=[];
+$("heats").innerHTML=[...S.map((s,i)=>`<figure><figcaption><b><span class="dot" style="background:${COL[i]}"></span>${s}</b><span id="hc-${s}"></span></figcaption><canvas id="hm-${s}" class="sq" aria-label="Mapa de calor de puntos ${s}"></canvas></figure>`),
+`<figure><figcaption><b>Superposición</b><span>mezcla aditiva de los tres colores</span></figcaption><canvas id="hm-ALL" class="sq" aria-label="Superposición de los tres sensores"></canvas></figure>`].join("");
+const heatCs=[...S,"ALL"].map(s=>$("hm-"+s));
+function buildHeat(u8){
+  const{ancho:W,alto:H}=D.cobertura;heatImgs=[];const all=new ImageData(W,H),ad=all.data;
+  for(let k=0;k<ad.length;k+=4){ad[k]=BG[0];ad[k+1]=BG[1];ad[k+2]=BG[2];ad[k+3]=255}
+  for(let si=0;si<3;si++){const img=new ImageData(W,H),d=img.data,off=si*W*H,rgb=RGB[si];
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=u8[off+j*W+i]/255,k=((H-1-j)*W+i)*4,g=v>0?Math.pow(v,0.8):0;
+      d[k]=BG[0]+(rgb[0]-BG[0])*g;d[k+1]=BG[1]+(rgb[1]-BG[1])*g;d[k+2]=BG[2]+(rgb[2]-BG[2])*g;d[k+3]=255;
+      if(g){ad[k]=Math.min(255,ad[k]+rgb[0]*g*0.75);ad[k+1]=Math.min(255,ad[k+1]+rgb[1]*g*0.75);ad[k+2]=Math.min(255,ad[k+2]+rgb[2]*g*0.75)}}
+    heatImgs.push(img)}
+  heatImgs.push(all);
+  heatImgs=heatImgs.map(img=>{const oc=document.createElement("canvas");oc.width=W;oc.height=H;oc.getContext("2d").putImageData(img,0,0);return oc});
+}
+function drawHeat(){
+  if(!D)return;const C=D.cobertura;
+  heatCs.forEach((c,i)=>{const[w,h,d]=fit(c),ctx=c.getContext("2d");ctx.fillStyle="#071b30";ctx.fillRect(0,0,w,h);
+    const has=i===3||C.fuentes[S[i]];
+    if(has){const[x0,y0]=toPx(HV,c,C.origen[0],C.origen[1]+C.alto*C.celda);ctx.imageSmoothingEnabled=false;ctx.drawImage(heatImgs[i],x0,y0,C.ancho*C.celda*HV.s,C.alto*C.celda*HV.s)}
+    else txt(ctx,"Sin nube",16*d,30*d,15);
+    path(ctx,HV,c,C.envolvente);ctx.setLineDash([6*d,5*d]);ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=1.2*d;ctx.stroke();ctx.setLineDash([]);
+    path(ctx,HV,c,D.poligono);ctx.strokeStyle="#fff";ctx.lineWidth=1.8*d;ctx.stroke();
+    if(cur){const[px,py]=toPx(HV,c,cur.x,cur.y);ctx.strokeStyle="#ff5c8a";ctx.beginPath();ctx.arc(px,py,6*d,0,7);ctx.stroke()}
+  });
+}
+panzoom(heatCs,HV,drawHeat);
+const fitHeat=()=>{const e=D.cobertura.envolvente,xs=e.map(p=>p[0]),ys=e.map(p=>p[1]);fitBox(HV,heatCs[0],Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys))};
+$("hz-in").onclick=()=>{HV.s*=1.4;drawHeat()};$("hz-out").onclick=()=>{HV.s/=1.4;drawHeat()};
+$("hz-fit").onclick=()=>{fitHeat();drawHeat()};$("hz-poly").onclick=()=>{fitBox(HV,heatCs[0],...polyBox());drawHeat()};
+
+/* ---------- planta por altura ---------- */
+const BV=view(),bandC=$("bandc");
+async function getLayer(k){const key=D.id+"/"+k;if(!layCache[key])layCache[key]=bin(`${D.id}/lay_${k}.bin`,Int16Array,`capa ${2*k}–${2*k+2} m`);return layCache[key]}
+let bandReq=0;
+async function drawBand(){
+  if(!D)return;const h=+$("bh").value,t=+$("bt").value/200,L=D.capas,nl=L.n.length;
+  const ks=[];for(let k=Math.max(0,Math.floor((h-t)/L.alto_m));k<=Math.min(nl-1,Math.floor((h+t)/L.alto_m));k++)ks.push(k);
+  const my=++bandReq,lays=await Promise.all(ks.map(getLayer));if(my!==bandReq)return;
+  const[w,hh,d]=fit(bandC),ctx=bandC.getContext("2d"),img=blank(ctx,w,hh),z0=(h-t)*100,z1=(h+t)*100,cnt=[0,0,0];
+  ks.forEach((k,li)=>{const a=lays[li];let o=0;S.forEach((s,i)=>{const n=L.n[k][i];if(on[i]){const px=[],py=[];
+    for(let q=o;q<o+3*n;q+=3){const z=a[q+2];if(z>=z0&&z<=z1){const p=toPx(BV,bandC,a[q]/100,a[q+1]/100);px.push(p[0]);py.push(p[1])}}
+    cnt[i]+=px.length;splat(img,w,hh,px,py,RGB[i],0.55)}o+=3*n})});
+  ctx.putImageData(img,0,0);
+  path(ctx,BV,bandC,D.poligono);ctx.strokeStyle="rgba(255,255,255,.6)";ctx.lineWidth=d;ctx.stroke();
+  if($("marks").checked){ctx.lineWidth=1.5*d;
+    for(const f of D.fustes){const[px,py]=toPx(BV,bandC,f.x,f.y),r=Math.max(3*d,(f.dap_cm||30)/200*BV.s);ctx.strokeStyle=f.ok?"#ffe9a8":"#ff9a6b";ctx.setLineDash(f.ok?[]:[3*d,3*d]);ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.stroke()}
+    ctx.setLineDash([]);
+    for(const tr of D.campo){const[px,py]=toPx(BV,bandC,tr.x,tr.y),r=4*d;ctx.strokeStyle="#fff";ctx.beginPath();ctx.moveTo(px-r,py-r);ctx.lineTo(px+r,py+r);ctx.moveTo(px+r,py-r);ctx.lineTo(px-r,py+r);ctx.stroke();
+      if(tr.fuste!=null){const f=D.fustes[tr.fuste],[qx,qy]=toPx(BV,bandC,f.x,f.y);ctx.strokeStyle="rgba(255,255,255,.7)";ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(qx,qy);ctx.stroke()}}}
+  if(cur){const[px,py]=toPx(BV,bandC,cur.x,cur.y);ctx.strokeStyle="#ff5c8a";ctx.lineWidth=2.5*d;ctx.beginPath();ctx.arc(px,py,Math.max(14*d,1.2*BV.s),0,7);ctx.stroke()}
+  txt(ctx,S.map((s,i)=>`${s} ${fmt(cnt[i])}`).join(" · ")+" puntos",10*d,hh-10*d,13,"#f2f7fb");
+}
+panzoom([bandC],BV,drawBand,(x,y)=>{let b=-1,bd=4;D.objetivos.forEach((t,i)=>{const dd=Math.hypot(t.x-x,t.y-y);if(dd<bd){bd=dd;b=i}});if(b>=0)select(b)});
+$("bz-in").onclick=()=>{BV.s*=1.4;drawBand()};$("bz-out").onclick=()=>{BV.s/=1.4;drawBand()};$("bz-fit").onclick=()=>{fitBox(BV,bandC,...polyBox());drawBand()};
+$("marks").addEventListener("change",drawBand);
+for(const id of ["bh","bt"])$(id).addEventListener("input",()=>{outs();drawBand()});
+
+/* ---------- fuste ---------- */
+const fig=(pre,s,i,cls,lab)=>`<figure><figcaption><b><span class="dot" style="background:${COL[i]}"></span>${s}</b><span id="${pre}c-${s}"></span></figcaption><canvas id="${pre}-${s}" class="${cls}" aria-label="${lab} ${s}"></canvas></figure>`;
+$("secs").innerHTML=S.map((s,i)=>fig("sec",s,i,"sq","Corte transversal")).join("");
+$("xzs").innerHTML=S.map((s,i)=>fig("xz",s,i,"tall","Perfil XZ")).join("");
+$("yzs").innerHTML=S.map((s,i)=>fig("yz",s,i,"tall","Perfil YZ")).join("");
+const label=t=>{if(t.kind==="campo")return`Árbol de terreno ${D.campo[t.ref].id} (sin fuste detectado)`;const f=D.fustes[t.ref];return`Fuste ${f.id}${f.dap_cm?` · DAP ${fmt(f.dap_cm,1)} cm`:""}${f.campo!=null?" · con árbol de terreno":""}`};
+async function getCol(i){const t=D.objetivos[i],key=D.id+"/"+t.file;
+  if(!colCache[key])colCache[key]=bin(`${D.id}/col_${t.file}.bin`,Int16Array,"columnas de fustes");
+  const a=await colCache[key];let o=t.off;return S.map((s,k)=>{const v=a.subarray(o,o+3*t.n[k]);o+=3*t.n[k];return v})}
+async function select(i){
+  if(!D||!D.objetivos.length)return;sel=(i+D.objetivos.length)%D.objetivos.length;cur=D.objetivos[sel];$("tsel").value=sel;$("stitle").textContent=label(cur);
+  const f=cur.kind==="fuste"?D.fustes[cur.ref]:null,c=cur.kind==="campo"?D.campo[cur.ref]:(f.campo!=null?D.campo[f.campo]:null);
+  $("sinfo").textContent=[`Posición ${fmt(cur.x+D.origen_utm[0],2)} E, ${fmt(cur.y+D.origen_utm[1],2)} N`,f?`detector: DAP ${fmt(f.dap_cm,1)} cm${f.ok?"":" (calidad dudosa)"}`:"",
+    c?`terreno: árbol ${c.id}, DAP ${fmt(c.dap_cm,1)} cm${f&&f.dist_m!=null?`, a ${fmt(f.dist_m,2)} m del fuste`:""}`:""].filter(Boolean).join(" · ");
+  drawHeat();drawBand();const mine=sel;const cd=await getCol(sel);if(mine===sel){colData=cd;drawStem()}}
+$("tsel").addEventListener("change",e=>select(+e.target.value));$("prev").onclick=()=>select(sel-1);$("next").onclick=()=>select(sel+1);
+for(const id of ["h","t","w"])$(id).addEventListener("input",()=>{outs();drawStem()});
+const zbtn=m=>{zmode=m;$("zall").setAttribute("aria-pressed",String(m==="all"));$("zloc").setAttribute("aria-pressed",String(m==="loc"));drawStem()};
+$("zall").onclick=()=>zbtn("all");$("zloc").onclick=()=>zbtn("loc");
+function outs(){$("hv").textContent=fmt(+$("h").value,2)+" m";$("tv").textContent=$("t").value+" cm";$("wv").textContent="±"+fmt(+$("w").value/2,1)+" cm";$("bhv").textContent=fmt(+$("bh").value,2)+" m";$("btv").textContent=$("bt").value+" cm"}
+function drawStem(){
+  if(!D||!colData||!cur)return;
+  const h=+$("h").value,t=+$("t").value/200,wv=+$("w").value/200,d=DPR(),R=D.media_ventana_m;
+  const f=cur.kind==="fuste"?D.fustes[cur.ref]:null,c=cur.kind==="campo"?D.campo[cur.ref]:(f&&f.campo!=null?D.campo[f.campo]:null),cnt=[0,0,0];
+  S.forEach((s,i)=>{const a=colData[i],avail=D.sensores[s].disponible;
+    /* corte */
+    {const cv=$("sec-"+s),[w,hh]=fit(cv),ctx=cv.getContext("2d"),img=blank(ctx,w,hh),sc=Math.min(w,hh)/(2*R),px=[],py=[];
+     for(let k=0;k<a.length;k+=3)if(Math.abs(a[k+2]/100-h)<=t){px.push(w/2+a[k]/100*sc);py.push(hh/2-a[k+1]/100*sc)}
+     cnt[i]=px.length;if(on[i])splat(img,w,hh,px,py,RGB[i],0.8);ctx.putImageData(img,0,0);
+     ctx.strokeStyle="rgba(143,211,255,.14)";ctx.lineWidth=d;ctx.beginPath();for(let m=-1;m<=1;m+=0.5){ctx.moveTo(w/2+m*sc,0);ctx.lineTo(w/2+m*sc,hh);ctx.moveTo(0,hh/2-m*sc);ctx.lineTo(w,hh/2-m*sc)}ctx.stroke();
+     ctx.lineWidth=1.5*d;ctx.setLineDash([5*d,4*d]);
+     if(f&&f.dap_cm){ctx.strokeStyle="#ffe9a8";ctx.beginPath();ctx.arc(w/2,hh/2,f.dap_cm/200*sc,0,7);ctx.stroke()}
+     if(c&&c.dap_cm){ctx.strokeStyle="#fff";ctx.beginPath();ctx.arc(w/2+(c.x-cur.x)*sc,hh/2-(c.y-cur.y)*sc,c.dap_cm/200*sc,0,7);ctx.stroke()}
+     ctx.setLineDash([]);$("secc-"+s).textContent=avail?`${fmt(px.length)} puntos`:"sin nube";
+     if(!avail)txt(ctx,"Sin nube registrada",14*d,28*d,15);txt(ctx,"cuadrícula 0,5 m",8*d,hh-8*d,12)}
+    /* perfiles */
+    for(const[pre,ax,bx]of [["xz",0,1],["yz",1,0]]){
+      const cv=$(pre+"-"+s),[w,hh]=fit(cv),ctx=cv.getContext("2d"),img=blank(ctx,w,hh);let z0,sx,sz;
+      if(zmode==="all"){z0=0;sx=w/(2*R);sz=hh/D.zmax_m}else{sz=Math.min(w/(2*R),hh/4);sx=sz;z0=h-hh/sz/2}
+      const px=[],py=[];for(let k=0;k<a.length;k+=3)if(Math.abs(a[k+bx]/100)<=wv){px.push(w/2+a[k+ax]/100*sx);py.push(hh-(a[k+2]/100-z0)*sz)}
+      if(on[i])splat(img,w,hh,px,py,RGB[i],0.6);ctx.putImageData(img,0,0);
+      const st=zmode==="all"?2:0.5,Z=z=>hh-(z-z0)*sz;ctx.strokeStyle="rgba(143,211,255,.14)";ctx.lineWidth=d;ctx.beginPath();
+      for(let z=Math.ceil(z0/st)*st;z<=z0+hh/sz;z+=st){ctx.moveTo(0,Z(z));ctx.lineTo(w,Z(z))}ctx.stroke();
+      for(let z=Math.max(0,Math.ceil(z0/st)*st);z<=z0+hh/sz;z+=st)txt(ctx,fmt(z,st<1?1:0)+" m",5*d,Z(z)-3*d,11);
+      ctx.fillStyle="rgba(255,92,138,.22)";ctx.fillRect(0,Z(h+t),w,Math.max(d,Z(h-t)-Z(h+t)));
+      ctx.strokeStyle="#ff5c8a";ctx.lineWidth=2*d;ctx.beginPath();ctx.moveTo(0,Z(h));ctx.lineTo(w,Z(h));ctx.stroke();
+      $(pre+"c-"+s).textContent=avail?`${fmt(px.length)} puntos`:"sin nube";cv._z={z0,sz,hh};
+    }
+  });
+  $("tab").innerHTML=`<tr><th>Sensor</th><th>Puntos en el corte</th><th>Puntos en la columna</th><th>Nube</th></tr>`+
+    S.map((s,i)=>`<tr><td><span class="dot" style="background:${COL[i]}"></span>${s}</td><td>${fmt(cnt[i])}</td><td>${fmt(colData[i].length/3)}</td><td>${esc(D.sensores[s].disponible?D.sensores[s].archivo:"sin nube")}</td></tr>`).join("");
+}
+for(const pre of ["xz","yz"])for(const s of S)$(pre+"-"+s).addEventListener("click",e=>{const cv=e.currentTarget,z=cv._z;if(!z)return;const r=cv.getBoundingClientRect(),py=(e.clientY-r.top)*DPR();$("h").value=Math.max(0.1,Math.min(D.zmax_m,z.z0+(z.hh-py)/z.sz)).toFixed(2);outs();drawStem()});
+addEventListener("keydown",e=>{const tg=e.target.tagName;if(tg==="INPUT"||tg==="SELECT")return;if(e.key==="ArrowRight")select(sel+1);if(e.key==="ArrowLeft")select(sel-1)});
+
+/* ---------- carga ---------- */
+async function load(id){
+  IDS.forEach(s=>$("st-"+s).setAttribute("aria-pressed",String(s===id)));
+  try{
+    $("status").textContent="Cargando índice…";
+    D=JSON.parse(new TextDecoder().decode(await raw(`${id}/index.json`,"índice")));colCache={};layCache={};colData=null;cur=null;
+    const u8=await bin(`${id}/heat.bin`,Uint8Array,"mapa de cobertura");
+    try{location.hash=id}catch(e){}
+    const zm=D.zmax_m;for(const id2 of ["h","bh"]){$(id2).max=zm;if(+$(id2).value>zm)$(id2).value=zm}$("zall").textContent=`0 a ${fmt(zm)} m`;outs();
+    buildHeat(u8);fitHeat();fitBox(BV,bandC,...polyBox());
+    S.forEach(s=>{const fu=D.cobertura.fuentes[s];$("hc-"+s).textContent=fu?`${fu.tipo}, ${fmt(fu.puntos/1e6,1)} M pts`:"sin nube"});
+    const pr=D.fustes.filter(f=>f.campo!=null),dd=pr.filter(f=>f.dap_cm&&D.campo[f.campo].dap_cm).map(f=>f.dap_cm-D.campo[f.campo].dap_cm).sort((a,b)=>a-b),med=a=>a.length?a[a.length>>1]:null;
+    $("figs").innerHTML=[[fmt(D.area_m2/1e4,2)+" ha","área del polígono"],[fmt(D.fustes.length),"fustes ("+D.fustes_fuente+")"],
+      [D.campo.length?fmt(D.campo.length):"—","árboles de terreno"],[D.campo.length?`${fmt(pr.length)} de ${fmt(D.campo.length)}`:"—","árboles de terreno con fuste a ≤1 m"],
+      [D.pares.dist_mediana_m!=null?fmt(D.pares.dist_mediana_m,2)+" m":"—","distancia mediana fuste–terreno"],[dd.length?(med(dd)>0?"+":"")+fmt(med(dd),1)+" cm":"—","DAP detector menos terreno (mediana)"]]
+      .map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+    $("bandtxt").textContent=`Puntos del rodal en una franja horizontal a la altura elegida (vóxel de ${fmt(D.capas.voxel_m*100)} cm). Círculos: fustes (${D.fustes_fuente}) con su DAP a escala; punteados si el detector duda. Cruces blancas: árboles de terreno, unidas a su fuste. MLS: ${D.mls_fuente}. Clic cerca de un fuste para verlo abajo.`;
+    $("tsel").innerHTML=D.objetivos.map((t,i)=>`<option value="${i}">${esc(label(t))}</option>`).join("");
+    drawHeat();await drawBand();
+    if(D.objetivos.length){const k=D.objetivos.findIndex(t=>t.kind==="fuste");select(k<0?0:k)}
+    else{$("stitle").textContent="Sin fustes en este rodal";$("sinfo").textContent=""}
+  }catch(e){$("status").textContent="No se pudieron cargar los datos: "+e.message}
+}
+outs();
+const ro=new ResizeObserver(()=>{drawHeat();drawBand();drawStem()});ro.observe(document.body);
+function start(){$("gate").hidden=true;const h0=location.hash.slice(1);load(IDS.includes(h0)?h0:"ruil")}
+$("gform").addEventListener("submit",async e=>{e.preventDefault();$("gb").disabled=true;$("gerr").textContent="Verificando…";
+  try{KEY=await deriveKey($("gu").value.trim(),$("gp").value);
+    try{sessionStorage.setItem("cmpk",btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("raw",KEY)))))}catch(_){}
+    $("gerr").textContent="";start()}
+  catch(_){$("gerr").textContent="Usuario o contraseña incorrectos."}finally{$("gb").disabled=false}});
+(async()=>{try{const s=sessionStorage.getItem("cmpk");if(s){KEY=await crypto.subtle.importKey("raw",unb64(s),"AES-GCM",false,["decrypt"]);start()}}catch(_){}})();
+}
+</script>
+</body>
+</html>
