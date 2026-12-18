@@ -25,6 +25,7 @@ const isHome = computed(
             <RouterLink to="/">Catalog</RouterLink>
             <RouterLink to="/experiments">Experiments</RouterLink>
             <a href="./compara/">Comparador</a>
+            <a href="./cortes/">Cortes</a>
           </nav>
           <a
             class="github-link"

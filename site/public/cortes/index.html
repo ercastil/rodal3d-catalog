@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cortes TLS MLS ULS</title>
+<meta name="claude:search" content="Visor de cortes de tres nubes LiDAR superpuestas, terrestre, móvil y de dron, para revisar el co-registro y el modelo de terreno de cada rodal. Se elige un rodal y se recorre un corte horizontal con espesor regulable y dos perfiles verticales que se desplazan por los ejes, en Z absoluta y normalizados sobre el terreno, y una sección de fustes detectados con cortes a la altura del pecho centrados en cada árbol, con las líneas de los modelos de terreno del láser terrestre, del móvil y del dron, bajo tres mapas de calor de la cobertura de cada sensor. Es un visor científico de secciones de nubes de puntos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e6e8ec);--mute:light-dark(#5b616d,#9aa1ad);--rule:light-dark(#dfe2e7,#262b34);--panel:light-dark(#f4f6f8,#161a21);
+--tls:light-dark(#0b4f8a,#5fa4e6);--mls:light-dark(#e8741a,#ff9a45);--uls:light-dark(#c2187a,#ff6fbd);--gnd:light-dark(#10131a,#f4f4f4);--dtm:light-dark(#d00000,#ff4d4d);--dtu:light-dark(#008a3e,#3ddc84);--dtmm:light-dark(#6a00d4,#c08bff);--acc:light-dark(#c1121f,#ff5a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(18px,2.5vw,32px);padding-inline:max(1.5vw,16px)}
+.wrap{width:100%}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.08;font-weight:600;margin:0 0 8px}
+h2{font-size:clamp(22px,2vw,27px);line-height:1.15;font-weight:600;margin:0}
+h3{font-size:18px;font-weight:600;margin:0}
+p{margin:0}
+.lede{color:var(--mute);max-width:80ch}
+header.band{border-bottom:1px solid var(--rule)}
+.stands{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:16px}
+.stand{font:inherit;text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer}
+.stand b{display:block;font-size:17px}
+.stand span{display:block;font-size:13px;line-height:1.35;color:var(--mute)}
+.stand i{font-style:normal;font-size:12px;color:var(--dtu)}
+.stand.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.stand:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.legend label{display:inline-flex;align-items:center;gap:8px;font-size:14px;min-height:40px;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;cursor:pointer;user-select:none}
+.legend input{margin:0;width:16px;height:16px;accent-color:var(--ink)}
+.legend em{font-style:normal;color:var(--mute)}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block}
+.ln{width:22px;height:3px;display:inline-block;border-radius:2px}
+.sw.tls{background:var(--tls)}.sw.mls{background:var(--mls)}.sw.uls{background:var(--uls)}.sw.gnd{background:var(--gnd)}
+.ln.dtm{background:var(--dtm)}.ln.dtmm{background:linear-gradient(90deg,var(--dtmm) 0 10px,transparent 10px 12px,var(--dtmm) 12px 15px,transparent 15px 17px,var(--dtmm) 17px 20px,transparent 20px)}.ln.dtu{background:linear-gradient(90deg,var(--dtu) 0 10px,transparent 10px 12px,var(--dtu) 12px 15px,transparent 15px 17px,var(--dtu) 17px 20px,transparent 20px)}
+#load{color:var(--mute);min-height:1.5em}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media(min-width:1100px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.view{display:flex;flex-direction:column;gap:8px}
+.cg{display:grid;grid-template-columns:minmax(0,1fr) 34px;column-gap:4px;align-items:start}
+.cg canvas{width:100%;display:block;background:var(--panel);border-radius:4px}
+#cp{cursor:crosshair}
+input[type=range]{accent-color:var(--ink);margin:0}
+input.vr{writing-mode:vertical-lr;direction:rtl;width:34px;height:200px;justify-self:center}
+input.hr{display:block;height:30px;width:100%}
+.axl{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+.axl output{color:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:var(--mute)}
+.ctl output{color:var(--ink);font-variant-numeric:tabular-nums}
+.ctl select{font:inherit;font-size:16px;min-height:40px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);padding:2px 8px}
+.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.chip.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.note{font-size:13px;color:var(--mute)}
+.read{font-size:14px;color:var(--mute);min-height:1.4em}
+.sum{font-size:14px;color:var(--mute);margin-top:4px;min-height:1.4em}
+.sum b{color:var(--ink);font-weight:600}
+footer.band{border-top:1px solid var(--rule)}
+#gate{position:fixed;inset:0;z-index:10;background:var(--bg);display:grid;place-items:center;padding:16px}
+#gate[hidden]{display:none}
+#gate form{width:min(380px,100%);display:grid;gap:12px}
+#gate h1{font-size:30px}
+#gate input,#gate button{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--rule);background:var(--panel);color:var(--ink)}
+#gate button{background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+#gerr{color:var(--acc);min-height:1.5em;margin:0}
+.back{font-size:14px;color:var(--mute)}
+.back a{color:inherit}
+.nhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:34px 0 6px;padding-top:20px;border-top:1px solid var(--rule)}
+.hhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:6px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media(min-width:1000px){.frow{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.fside{display:flex;flex-direction:column;gap:12px}
+.fside select{max-width:100%}
+.fdt{margin:22px 0 10px}
+.heats{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:10px 0 26px}
+@media(min-width:700px){.heats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.heats figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.heats figcaption{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.heats figcaption span{color:var(--mute)}
+.heats canvas{width:100%;aspect-ratio:1;display:block;background:#071b30;border-radius:4px;touch-action:none;cursor:grab}
+</style>
+</head>
+<body>
+<div id="gate"><form id="gform" autocomplete="on">
+<h1>Cortes TLS MLS ULS</h1>
+<p class="lede">Acceso restringido al equipo del proyecto. Mismo usuario y contraseña que el comparador.</p>
+<label for="gu">Usuario</label><input id="gu" name="username" autocomplete="username" required>
+<label for="gp">Contraseña</label><input id="gp" name="password" type="password" autocomplete="current-password" required>
+<button type="submit" id="gb">Entrar</button>
+<p id="gerr" role="alert"></p>
+</form></div>
+<header class="band">
+<div class="wrap">
+<p class="back"><a href="../">RODAL3D</a> · <a href="../compara/">Comparador</a></p>
+<h1>Co-registro y modelo de terreno, rodal por rodal</h1>
+<p class="lede">Las tres nubes de cada rodal superpuestas en su posición co-registrada, en Z absoluta, con dos modelos de terreno: el del láser terrestre (DTM TLS) y uno hecho con el suelo del dron (DTM ULS), con los huecos rellenados suponiendo que el terreno es continuo. El dron cubre más terreno que el TLS y el MLS, así que su DTM llega donde los otros no ven suelo. En rauli_01, rauli_02 y nativo_02 el DTM TLS no baja al fondo de las quebradas y la referencia pasa a ser el DTM ULS.</p>
+<div class="stands" id="stands"></div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+<div id="pal" hidden><span class="sw tls"></span><span class="sw mls"></span><span class="sw uls"></span><span class="sw gnd"></span><span class="sw dtm" style="background:var(--dtm)"></span><span class="sw dtu" style="background:var(--dtu)"></span><span class="sw dtmm" style="background:var(--dtmm)"></span></div>
+<p class="sum" id="sum"></p>
+<p id="load"></p>
+<div class="hhead"><h2>Hasta dónde llega cada sensor</h2>
+<div class="ctl"><button class="chip" id="hzIn" type="button" aria-label="Acercar">+</button><button class="chip" id="hzOut" type="button" aria-label="Alejar">−</button><button class="chip" id="hzEnv" type="button">Ajustar a la envolvente</button><button class="chip" id="hzPol" type="button">Ajustar al polígono</button></div></div>
+<p class="note">Nube completa de cada sensor, sin recortar: TLS RAW, MLS registrado y ULS co-registrado. Puntos por celda en escala logarítmica, cada sensor escalado a su propio máximo (percentil 99,5). Línea punteada: envolvente de la unión de los tres; línea blanca: polígono de recorte; líneas rosadas: posición de los perfiles. Arrastre para mover, rueda o botones para acercar, clic para llevar los perfiles a ese punto.</p>
+<div class="heats" id="heats"></div>
+<div class="nhead"><h2>Co-registro: las tres nubes en su altura real</h2></div>
+<p class="note">Cortes en Z absoluta. Si el co-registro está bien, troncos, copas y suelo de los tres sensores coinciden, y las líneas de DTM siguen el suelo de las nubes.</p>
+<div class="legend" data-leg></div>
+<div class="row">
+<div class="view">
+<h3>Planta: corte a una altura fija</h3>
+<div class="cg">
+<canvas id="cp" aria-label="Corte horizontal en planta; clic para mover los perfiles"></canvas>
+<input type="range" class="vr" id="y" min="0" max="100" step="any" value="50" aria-label="Posición Y (sur – norte) del perfil XZ">
+<input type="range" class="hr" id="x" min="0" max="100" step="any" value="50" aria-label="Posición X (oeste – este) del perfil YZ">
+<span></span>
+</div>
+<div class="axl"><span>Perfil YZ en <output class="xo"></output></span><span>Perfil XZ en <output class="yo"></output></span></div>
+<div class="ctl"><label for="t">Grosor del corte</label><select id="t"><option value="0.2">20 cm</option><option value="0.5" selected>50 cm</option><option value="1">1 m</option><option value="2">2 m</option><option value="5">5 m</option></select></div>
+<p class="read" id="rp"></p>
+</div>
+<div class="view">
+<h3>Perfil oeste – este</h3>
+<div class="cg">
+<canvas id="cx" aria-label="Perfil vertical X-Z en la posición Y elegida"></canvas>
+<input type="range" class="vr" id="h" min="0" max="50" step="any" value="1" aria-label="Altura del corte horizontal">
+</div>
+<div class="axl"><span>Altura del corte: <output class="ho"></output></span></div>
+<p class="read" id="rx"></p>
+</div>
+<div class="view">
+<h3>Perfil sur – norte</h3>
+<div class="cg">
+<canvas id="cy" aria-label="Perfil vertical Y-Z en la posición X elegida"></canvas>
+<input type="range" class="vr" id="h2" min="0" max="50" step="any" value="1" aria-label="Altura del corte horizontal">
+</div>
+<div class="axl"><span>Altura del corte: <output class="ho"></output></span></div>
+<p class="read" id="ry"></p>
+</div>
+</div>
+
+<div class="nhead"><h2>Terreno: altura de cada nube sobre el DTM</h2>
+<div class="ctl"><span>Restar</span><button class="chip" id="nULS" type="button">DTM ULS</button><button class="chip" id="nTLS" type="button">DTM TLS</button><button class="chip" id="nMLS" type="button">DTM MLS</button></div></div>
+<p class="note">Cada punto menos el DTM elegido en su celda de 0,5 m, calculado en esta página con las mismas nubes de arriba. DTM ULS y MLS: línea continua donde hay suelo medido, punteada donde se rellenó. El DTM restado queda plano en 0; el otro aparece como su diferencia. Puntos bajo 0 indican un DTM que no baja hasta el suelo. Las posiciones de los perfiles son las mismas de la fila de arriba.</p>
+<div class="legend" data-leg></div>
+<div class="row">
+<div class="view">
+<h3>Planta: corte a una altura sobre el suelo</h3>
+<div class="cg">
+<canvas id="cpn" aria-label="Corte horizontal normalizado en planta; clic para mover los perfiles"></canvas>
+<input type="range" class="vr" id="y2" min="0" max="100" step="any" value="50" aria-label="Posición Y (sur – norte) del perfil XZ">
+<input type="range" class="hr" id="x2" min="0" max="100" step="any" value="50" aria-label="Posición X (oeste – este) del perfil YZ">
+<span></span>
+</div>
+<div class="axl"><span>Perfil YZ en <output class="xo"></output></span><span>Perfil XZ en <output class="yo"></output></span></div>
+<p class="read" id="rpn"></p>
+</div>
+<div class="view">
+<h3>Perfil oeste – este, sobre el suelo</h3>
+<div class="cg">
+<canvas id="cxn" aria-label="Perfil X-Z normalizado"></canvas>
+<input type="range" class="vr" id="hn" min="-5" max="50" step="any" value="1.3" aria-label="Altura del corte sobre el DTM">
+</div>
+<div class="axl"><span>Altura del corte: <output class="hno"></output></span></div>
+<p class="read" id="rxn"></p>
+</div>
+<div class="view">
+<h3>Perfil sur – norte, sobre el suelo</h3>
+<div class="cg">
+<canvas id="cyn" aria-label="Perfil Y-Z normalizado"></canvas>
+<input type="range" class="vr" id="hn2" min="-5" max="50" step="any" value="1.3" aria-label="Altura del corte sobre el DTM">
+</div>
+<div class="axl"><span>Altura del corte: <output class="hno"></output></span></div>
+<p class="read" id="ryn"></p>
+</div>
+</div>
+<div class="ctl" style="margin-top:12px"><label for="w">Ancho de franja de los perfiles</label><select id="w"><option value="0.5">50 cm</option><option value="1" selected>1 m</option><option value="2">2 m</option><option value="4">4 m</option></select>
+<label for="ps">Tamaño de punto</label><select id="ps"><option value="1">fino</option><option value="1.6" selected>medio</option><option value="2.4">grueso</option></select></div>
+<p class="note" style="margin-top:10px">Los deslizadores siguen la dirección en que mueven: X bajo la planta, Y al costado de la planta y la altura del corte al costado de cada perfil, a la escala del perfil. Clic en una planta para llevar ambos perfiles a ese punto. Las líneas punteadas en planta marcan las franjas de los perfiles; la línea fina en los perfiles marca la altura del corte horizontal. Escala 1:1 en los perfiles.</p>
+
+<div class="nhead"><h2>Fustes TLS: corte a la altura del pecho</h2></div>
+<p class="note">Franja de las tres nubes alrededor de la altura del DAP, sobre el DTM elegido en «Restar». Los círculos son los fustes que el detector fustes-ram (v6) encontró en el TLS, dibujados con su DAP. Clic en un fuste o elíjalo de la lista para ver sus cortes.</p>
+<div class="legend" data-leg></div>
+<div class="frow">
+<div class="view">
+<div class="cg"><canvas id="fp" aria-label="Planta de la franja del DAP con los fustes TLS; clic para elegir un fuste"></canvas><span></span></div>
+<p class="read" id="rfp"></p>
+</div>
+<div class="fside">
+<div class="ctl"><label for="fh">Altura del corte</label><input type="range" id="fh" min="0.3" max="3.5" step="0.05" value="1.3"><output id="fho"></output></div>
+<div class="ctl"><label for="ft">Grosor</label><select id="ft"><option value="0.05">5 cm</option><option value="0.1" selected>10 cm</option><option value="0.2">20 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option></select></div>
+<div class="ctl"><label for="fsel">Fuste</label><select id="fsel"></select></div>
+<div id="finfo" class="read"></div>
+</div>
+</div>
+<div id="fdet" hidden>
+<h3 id="fdt" class="fdt"></h3>
+<div class="ctl"><label for="dt">Grosor del corte transversal</label><select id="dt"><option value="0.02">2 cm</option><option value="0.05">5 cm</option><option value="0.1" selected>10 cm</option><option value="0.2">20 cm</option><option value="0.5">50 cm</option></select>
+<label for="dw">Ancho de franja de los perfiles</label><select id="dw"><option value="0.1">10 cm</option><option value="0.2">20 cm</option><option value="0.5" selected>50 cm</option><option value="1">1 m</option></select></div>
+<div class="row" id="fgrid"></div>
+<p class="note" style="margin-top:10px">Todo centrado en el fuste TLS (cruz punteada; círculo: DAP del detector). En cada corte transversal, el deslizador de abajo mueve el perfil YZ en X y el del costado mueve el perfil XZ en Y. El deslizador al costado de cada perfil fija la altura del corte transversal. Los nueve paneles comparten posición, altura y escala; el alto llega al punto más alto de las tres nubes.</p>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap note">
+<p>TLS: nube L2A del rodal. MLS: nube registrada al TLS (experimento: escenario full_under). ULS: nube co-registrada al TLS (v2; rauli_01 y nativo_02 con nivelado solo en pendiente &lt; 15°). Caja del polígono de recorte + 5 m; cada nube voxelizada a 12 cm y limitada a 420 mil puntos. DTM ULS: mediana del suelo ULS (clase 2) en celdas de 0,5 m, sin celdas aisladas que se apartan más de 2 m de su entorno de 3,5 m, y los huecos rellenados por interpolación lineal entre las celdas medidas (TIN). DTM MLS: suelo clasificado con CSF (mismos parámetros que el DTM TLS del pipeline) sobre el punto más bajo por celda de 5 cm, luego la misma grilla, rellenado solo dentro de lo que cubre el MLS. La fila normalizada resta el DTM por celda, sin interpolar dentro de la celda, así que puede diferir en centímetros de los productos normalizados con PDAL. El resumen bajo los rodales compara ambos DTM dentro del polígono. El contorno negro es el polígono de recorte. La cobertura usa las nubes completas sin recortar, en celdas de al menos 25 cm.</p>
+</div>
+</footer>
+
+<script>
+{
+const KEYS = ['TLS', 'MLS', 'ULS'];
+const DATA = 'https://pub-394184f1266c46d1b234a4b7f925fff2.r2.dev/cortes';
+let KEY = null;
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const decr = (k, u) => crypto.subtle.decrypt({name: 'AES-GCM', iv: u.subarray(0, 12)}, k, u.subarray(12));
+// archivo cifrado en R2 -> bytes; prog(bytes recibidos) para mostrar avance
+async function getBytes(name, prog) {
+  const r = await fetch(`${DATA}/${name}.enc`); if (!r.ok) throw new Error(name + ' HTTP ' + r.status);
+  let b;
+  if (prog && r.body && r.body.getReader) {
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; prog(got); }
+    b = new Uint8Array(got); let o = 0; for (const p of parts) { b.set(p, o); o += p.length; }
+  } else b = new Uint8Array(await r.arrayBuffer());
+  return new Uint8Array(await decr(KEY, b));
+}
+const getJSON = async (name, prog) => JSON.parse(new TextDecoder().decode(await getBytes(name, prog)));
+async function deriveKey(user, pass) {
+  const kdf = await (await fetch(DATA + '/kdf.json', {cache: 'no-store'})).json();
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(user + ':' + pass), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: unb64(kdf.salt), iterations: kdf.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, true, ['decrypt']);
+  await decr(k, unb64(kdf.check)); return k;
+}
+const $ = id => document.getElementById(id);
+const $$ = s => document.querySelectorAll(s);
+const fmt = (v, d = 1) => Number(v).toLocaleString('es-CL', {minimumFractionDigits: d, maximumFractionDigits: d});
+const pct = v => v == null || !isFinite(v) ? '–' : fmt(v * 100, 0) + ' %';
+const cache = {};
+let IDX = [], D = null, want = null, nref = 'TLS', col = {};
+
+// las dos filas comparten el código de dibujo; norm = null es Z absoluta, si no el DTM restado
+const LEG = [['TLS', 'sw tls', 'TLS'], ['MLS', 'sw mls', 'MLS'], ['ULS', 'sw uls', 'ULS'], ['GND', 'sw gnd', 'Suelo ULS (clase 2)'],
+  ['DTM', 'ln dtm', 'DTM TLS'], ['DTU', 'ln dtu', 'DTM ULS'], ['DTMM', 'ln dtmm', 'DTM MLS']];
+const chk = k => { const e = document.querySelector(`[data-leg] input[data-k="${k}"]`); return e ? e.checked : true; };
+const V1 = {cp: 'cp', cx: 'cx', cy: 'cy', hx: 'h', hy: 'h2', xs: 'x', ys: 'y', rp: 'rp', rx: 'rx', ry: 'ry'};
+const V2 = {cp: 'cpn', cx: 'cxn', cy: 'cyn', hx: 'hn', hy: 'hn2', xs: 'x2', ys: 'y2', rp: 'rpn', rx: 'rxn', ry: 'ryn'};
+
+function readColors() {
+  const g = s => getComputedStyle(document.querySelector('#pal ' + s)).backgroundColor;
+  col = {TLS: g('.tls'), MLS: g('.mls'), ULS: g('.uls'), GND: g('.gnd'), DTM: g('.dtm'), DTU: g('.dtu'), DTMM: g('.dtmm')};
+  col.ink = getComputedStyle(document.body).color;
+  col.panel = getComputedStyle($('cp')).backgroundColor;
+  col.mute = getComputedStyle($('load')).color;
+}
+
+function b64(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+
+function decode(j) {
+  const out = {id: j.stand, o: j.origen, W: j.ancho, H: j.alto, Z: j.z_rango, poly: j.poligono, res: j.resumen, src: j.fuentes, c: {}, dtm: {}};
+  for (const [name, g] of Object.entries(j.dtm)) {
+    const u = b64(g.z), dv = new DataView(u.buffer), a = new Float32Array(g.nx * g.ny);
+    for (let i = 0; i < a.length; i++) { const v = dv.getInt16(i * 2, true); a[i] = v === -32768 ? NaN : v / 100; }
+    out.dtm[name] = {cell: g.celda, nx: g.nx, ny: g.ny, a, m: g.medido ? b64(g.medido) : null};
+  }
+  for (const k of KEYS) {
+    const c = j.nubes[k], u = b64(c.pts), dv = new DataView(u.buffer), n = c.n;
+    const X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n), F = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const o = i * 7; X[i] = dv.getInt16(o, true) / 100; Y[i] = dv.getInt16(o + 2, true) / 100; Z[i] = dv.getInt16(o + 4, true) / 100; F[i] = u[o + 6];
+    }
+    out.c[k] = {X, Y, Z, F, n, hg: {}};
+  }
+  return out;
+}
+
+function cellIdx(d, name, x, y) {
+  const g = d.dtm[name]; if (!g) return -1;
+  const i = Math.floor(x / g.cell), j = Math.floor(y / g.cell);
+  return i < 0 || j < 0 || i >= g.nx || j >= g.ny ? -1 : j * g.nx + i;
+}
+function dtmAt(d, name, x, y) { const k = cellIdx(d, name, x, y); return k < 0 ? NaN : d.dtm[name].a[k]; }
+// altura sobre un DTM, calculada al pedirla
+function hg(c, name) {
+  if (!c.hg[name]) { const a = new Float32Array(c.n); for (let i = 0; i < c.n; i++) a[i] = c.Z[i] - dtmAt(D, name, c.X[i], c.Y[i]); c.hg[name] = a; }
+  return c.hg[name];
+}
+// rango vertical de cada fila
+function zRange(norm) {
+  if (!norm) return {lo: 0, hi: D.Z};
+  if (!D.nr) D.nr = {};
+  if (!D.nr[norm]) {
+    let v = [];
+    for (const k of KEYS) { const H = hg(D.c[k], norm); for (let i = 0; i < H.length; i += 5) if (isFinite(H[i])) v.push(H[i]); }
+    v.sort((a, b) => a - b);
+    const q = p => v[Math.min(v.length - 1, Math.floor(p * v.length))];
+    D.nr[norm] = {lo: Math.max(-20, Math.min(-2, Math.floor(q(0.001)))), hi: Math.ceil(v[v.length - 1])};
+  }
+  return D.nr[norm];
+}
+
+function setup(cv, aspect) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = Math.round(w * aspect);
+  cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return [g, w, h];
+}
+
+function state() {
+  return {h: +$('h').value, hn: +$('hn').value, t: +$('t').value, y: +$('y').value, x: +$('x').value, w: +$('w').value, ps: +$('ps').value,
+          vis: {TLS: chk('TLS'), MLS: chk('MLS'), ULS: chk('ULS')}, gnd: chk('GND'), dtm: chk('DTM'), dtu: chk('DTU'), dtmm: chk('DTMM')};
+}
+
+function drawPts(g, S, keep, map, C = D.c) {
+  const r = S.ps;
+  for (const k of KEYS) {
+    if (!S.vis[k]) continue;
+    const c = C[k]; g.fillStyle = col[k]; g.globalAlpha = 0.5;
+    for (let i = 0; i < c.n; i++) if (keep(c, i) && !(k === 'ULS' && S.gnd && c.F[i])) { const [px, py] = map(c, i); g.fillRect(px - r / 2, py - r / 2, r, r); }
+  }
+  if (S.vis.ULS && S.gnd) {
+    const c = C.ULS; g.fillStyle = col.GND; g.globalAlpha = 0.85; const r2 = r + 0.6;
+    for (let i = 0; i < c.n; i++) if (c.F[i] && keep(c, i)) { const [px, py] = map(c, i); g.fillRect(px - r2 / 2, py - r2 / 2, r2, r2); }
+  }
+  g.globalAlpha = 1;
+}
+
+function scaleBar(g, s, x, y) {
+  const m = s * 10 > 160 ? 2 : s * 10 > 70 ? 5 : 10;
+  g.strokeStyle = col.ink; g.fillStyle = col.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + m * s, y); g.stroke();
+  g.font = '13px Literata, Georgia, serif'; g.fillText(m + ' m', x, y - 6);
+}
+
+const THUMB = 8;   // medio pulgar del deslizador, para que su centro calce con la coordenada
+function placeH(el, left, width) { el.style.marginLeft = (left - THUMB) + 'px'; el.style.width = (width + 2 * THUMB) + 'px'; }
+function placeV(el, top, height) { el.style.marginTop = (top - THUMB) + 'px'; el.style.height = (height + 2 * THUMB) + 'px'; }
+
+function drawPlan(V, norm, S) {
+  const cv = $(V.cp), [g, w, h] = setup(cv, 1), s = Math.min(w / D.W, h / D.H);
+  const ox = (w - D.W * s) / 2, oy = (h - D.H * s) / 2;
+  cv.pv = {ox, oy, s};
+  placeH($(V.xs), ox, D.W * s); placeV($(V.ys), oy, D.H * s);
+  const P = (x, y) => [ox + x * s, oy + (D.H - y) * s];
+  const hh = norm ? S.hn : S.h, lo = hh - S.t / 2, hi = hh + S.t / 2;
+  let keep;
+  if (!norm) keep = (c, i) => c.Z[i] >= lo && c.Z[i] <= hi;
+  else keep = (c, i) => { const v = hg(c, norm)[i]; return v >= lo && v <= hi; };
+  drawPts(g, S, keep, (c, i) => P(c.X[i], c.Y[i]));
+  g.strokeStyle = col.ink; g.lineWidth = 1.5; g.beginPath(); D.poly.forEach(([x, y], k) => { const [px, py] = P(x, y); k ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke();
+  g.strokeStyle = col.mute; g.setLineDash([5, 4]); g.lineWidth = 1;
+  for (const d of [-S.w / 2, S.w / 2]) {
+    let [a, b] = P(0, S.y + d); g.beginPath(); g.moveTo(ox, b); g.lineTo(ox + D.W * s, b); g.stroke();
+    [a, b] = P(S.x + d, 0); g.beginPath(); g.moveTo(a, oy); g.lineTo(a, oy + D.H * s); g.stroke();
+  }
+  g.setLineDash([]); scaleBar(g, s, ox + 12, oy + D.H * s - 12);
+  const cnt = KEYS.map(k => { if (!S.vis[k]) return null; const c = D.c[k]; let n = 0; for (let i = 0; i < c.n; i++) if (keep(c, i)) n++; return k + ' ' + n.toLocaleString('es-CL'); }).filter(Boolean);
+  $(V.rp).textContent = 'Puntos en el corte: ' + cnt.join(' · ');
+}
+
+// línea de DTM; si trae máscara de celdas medidas, continua donde hay medición y punteada donde se rellenó.
+// En la fila normalizada se dibuja menos el DTM restado.
+function dtmLine(g, name, norm, color, along, pos, map) {
+  const gr = D.dtm[name]; if (!gr) return;
+  const L = along === 'x' ? D.W : D.H;
+  const zOf = k => { if (k < 0) return NaN; const z = gr.a[k]; return norm ? z - D.dtm[norm].a[k] : z; };
+  g.strokeStyle = color; g.lineWidth = 2.5;
+  for (const pass of gr.m ? [1, 0] : [1]) {
+    g.setLineDash(pass ? [] : [5, 4]); g.beginPath(); let on = false;
+    for (let u = 0; u <= L; u += gr.cell / 2) {
+      const k = along === 'x' ? cellIdx(D, name, u, pos) : cellIdx(D, name, pos, u);
+      const z = zOf(k);
+      const mine = k >= 0 && isFinite(z) && (!gr.m || gr.m[k] === pass);
+      if (!mine) { if (on && isFinite(z)) { const [px, py] = map(u, z); g.lineTo(px, py); } on = false; continue; }
+      const [px, py] = map(u, z); on ? g.lineTo(px, py) : g.moveTo(px, py); on = true;
+    }
+    // borde del color del fondo bajo la línea, para separarla de los puntos
+    g.save(); g.strokeStyle = col.panel; g.lineWidth = 5.5; g.globalAlpha = 0.85; g.stroke(); g.restore();
+    g.stroke();
+  }
+  g.setLineDash([]);
+}
+
+function drawProfile(V, norm, along, S) {
+  const id = along === 'x' ? V.cx : V.cy;
+  const L = along === 'x' ? D.W : D.H, pos = along === 'x' ? S.y : S.x;
+  const {lo, hi} = zRange(norm);
+  const [g, w, h] = setup($(id), 1), s = Math.min(w / L, (h - 16) / (hi - lo + 1));
+  const z0 = h - 8;
+  const map = (u, z) => [u * s, z0 - (z - lo) * s];
+  const zf = norm ? (c, i) => hg(c, norm)[i] : (c, i) => c.Z[i];
+  const hh = norm ? S.hn : S.h;
+  // el deslizador de altura cubre el alto del perfil y su pulgar queda a la altura de la línea del corte
+  const hs = $(along === 'x' ? V.hx : V.hy); placeV(hs, 0, h);
+  hs.min = (lo - 8 / s).toFixed(3); hs.max = (lo + (h - 8) / s).toFixed(3); hs.value = hh;
+  g.strokeStyle = col.mute; g.fillStyle = col.mute; g.lineWidth = 1; g.font = '13px Literata, Georgia, serif';
+  const step = 10, z1 = Math.ceil(lo / step) * step;
+  for (let z = z1; z <= hi; z += step) {
+    const y = z0 - (z - lo) * s; g.globalAlpha = norm && z === 0 ? 0.6 : 0.25; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); g.globalAlpha = 1;
+    g.fillText(norm ? fmt(z, 0) + ' m' : fmt(D.o[2] + z, 0) + ' m', 4, y - 4);
+  }
+  const half = S.w / 2;
+  const keep = along === 'x' ? (c, i) => Math.abs(c.Y[i] - pos) <= half : (c, i) => Math.abs(c.X[i] - pos) <= half;
+  drawPts(g, S, keep, along === 'x' ? (c, i) => map(c.X[i], zf(c, i)) : (c, i) => map(c.Y[i], zf(c, i)));
+  if (S.dtm) dtmLine(g, 'TLS', norm, col.DTM, along, pos, map);
+  if (S.dtu) dtmLine(g, 'ULS', norm, col.DTU, along, pos, map);
+  if (S.dtmm) dtmLine(g, 'MLS', norm, col.DTMM, along, pos, map);
+  // altura del corte horizontal
+  g.strokeStyle = col.ink; g.lineWidth = 1; g.globalAlpha = 0.6;
+  const yh = z0 - (hh - lo) * s; g.beginPath(); g.moveTo(0, yh); g.lineTo(w, yh); g.stroke();
+  g.globalAlpha = 1;
+  // marca de la otra posición
+  const other = along === 'x' ? S.x : S.y; g.strokeStyle = col.mute; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(other * s, 0); g.lineTo(other * s, h); g.stroke(); g.setLineDash([]);
+  scaleBar(g, s, w - 80, 22);
+  $(along === 'x' ? V.rx : V.ry).textContent = norm ? readNorm(norm, keep, S) : readAbs(keep, along, pos, L);
+}
+
+// lectura de la fila de arriba: suelo ULS contra DTM TLS y diferencia entre ambos DTM en la franja
+function readAbs(keep, along, pos, L) {
+  const c = D.c.ULS, HT = hg(c, 'TLS'); let dz = [];
+  for (let i = 0; i < c.n; i++) if (c.F[i] && keep(c, i)) { const v = HT[i]; if (isFinite(v)) dz.push(v); }
+  dz.sort((a, b) => a - b);
+  const q = p => dz[Math.min(dz.length - 1, Math.floor(p * dz.length))];
+  let dd = [], nm = 0, nt = 0; const gu = D.dtm.ULS, gt = D.dtm.TLS;
+  for (let u = 0; u <= L; u += 0.5) {
+    const k = along === 'x' ? cellIdx(D, 'ULS', u, pos) : cellIdx(D, 'ULS', pos, u); if (k < 0) continue; nt++;
+    if (gu.m && gu.m[k]) nm++;
+    const v = gt.a[k] - gu.a[k]; if (isFinite(v)) dd.push(v);
+  }
+  dd.sort((a, b) => a - b);
+  const a = dz.length ? `Suelo ULS − DTM TLS: mediana ${fmt(q(0.5), 2)} m, 5 % más bajo ${fmt(q(0.05), 2)} m (${dz.length.toLocaleString('es-CL')} puntos).` : 'Sin suelo ULS en esta franja.';
+  const b = dd.length ? ` DTM TLS − DTM ULS: mediana ${fmt(dd[dd.length >> 1], 2)} m, máx. ${fmt(dd[dd.length - 1], 1)} m. DTM ULS medido en ${pct(nm / nt)} de la línea.` : '';
+  return a + b;
+}
+// lectura de la fila normalizada: puntos bajo −0,5 m en la franja, por sensor
+function readNorm(norm, keep, S) {
+  const parts = [];
+  for (const k of KEYS) {
+    if (!S.vis[k]) continue;
+    const c = D.c[k], H = hg(c, norm); let n = 0, b = 0;
+    for (let i = 0; i < c.n; i++) if (keep(c, i) && isFinite(H[i])) { n++; if (H[i] < -0.5) b++; }
+    if (n) parts.push(`${k} ${pct(b / n)}`);
+  }
+  return parts.length ? `Puntos a más de 0,5 m bajo el DTM ${norm} en la franja: ${parts.join(' · ')}.` : '';
+}
+
+/* ---------- cobertura ---------- */
+const HV = {cx: 0, cy: 0, s: 1}, HBG = [7, 27, 48], hcache = {};
+let HT = null;
+const rgbOf = c => (c.match(/\d+(\.\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number);
+function heatCanvases() { return KEYS.map(k => $('hm' + k)); }
+function buildHeat(h) {
+  const W = h.ancho, H = h.alto, u = h.u8, imgs = [];
+  KEYS.forEach((key, si) => {
+    const img = new ImageData(W, H), d = img.data, off = si * W * H, rgb = rgbOf(col[key]);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const v = u[off + j * W + i] / 255, k = ((H - 1 - j) * W + i) * 4, g = v > 0 ? Math.pow(v, 0.8) : 0;
+      d[k] = HBG[0] + (rgb[0] - HBG[0]) * g; d[k + 1] = HBG[1] + (rgb[1] - HBG[1]) * g; d[k + 2] = HBG[2] + (rgb[2] - HBG[2]) * g; d[k + 3] = 255;
+    }
+    imgs.push(img);
+  });
+  h.imgs = imgs.map(img => { const oc = document.createElement('canvas'); oc.width = W; oc.height = H; oc.getContext('2d').putImageData(img, 0, 0); return oc; });
+}
+function decodeHeat(j) { const h = Object.assign({}, j); h.u8 = b64(j.heat); delete h.heat; return h; }
+function hSize(c) { const dpr = window.devicePixelRatio || 1, w = c.clientWidth, hh = c.clientHeight || w; c.width = Math.round(w * dpr); c.height = Math.round(hh * dpr); const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return [g, w, hh]; }
+const hPx = (w, h, x, y) => [(x - HV.cx) * HV.s + w / 2, h / 2 - (y - HV.cy) * HV.s];
+function hFit(x0, y0, x1, y1) { const c = $('hmTLS'), w = c.clientWidth || 300, h = c.clientHeight || w; HV.s = Math.min(w / (x1 - x0), h / (y1 - y0)) * 0.95; HV.cx = (x0 + x1) / 2; HV.cy = (y0 + y1) / 2; }
+function fitEnv() { if (!HT) return; const xs = HT.envolvente.map(p => p[0]), ys = HT.envolvente.map(p => p[1]); hFit(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)); }
+function fitPol() { if (!D) return; const xs = D.poly.map(p => p[0]), ys = D.poly.map(p => p[1]); hFit(Math.min(...xs) - 3, Math.min(...ys) - 3, Math.max(...xs) + 3, Math.max(...ys) + 3); }
+function drawHeat(S) {
+  if (!D) return;
+  heatCanvases().forEach((c, i) => {
+    const [g, w, h] = hSize(c); g.fillStyle = '#071b30'; g.fillRect(0, 0, w, h);
+    const key = KEYS[i];
+    if (!HT || !HT.fuentes[key]) { g.fillStyle = '#c9d3df'; g.font = '14px Literata, Georgia, serif'; g.fillText(HT ? 'Sin nube' : 'Cargando cobertura…', 12, 24); }
+    else {
+      const [x0, y0] = hPx(w, h, HT.origen[0], HT.origen[1] + HT.alto * HT.celda);
+      g.imageSmoothingEnabled = false; g.drawImage(HT.imgs[i], x0, y0, HT.ancho * HT.celda * HV.s, HT.alto * HT.celda * HV.s);
+      g.beginPath(); HT.envolvente.forEach(([x, y], k) => { const [px, py] = hPx(w, h, x, y); k ? g.lineTo(px, py) : g.moveTo(px, py); }); g.closePath();
+      g.setLineDash([6, 5]); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.2; g.stroke(); g.setLineDash([]);
+    }
+    g.beginPath(); D.poly.forEach(([x, y], k) => { const [px, py] = hPx(w, h, x, y); k ? g.lineTo(px, py) : g.moveTo(px, py); });
+    g.strokeStyle = '#fff'; g.lineWidth = 1.8; g.stroke();
+    const [lx] = hPx(w, h, S.x, 0), [, ly] = hPx(w, h, 0, S.y);
+    g.strokeStyle = '#ff5c8a'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(lx, 0); g.lineTo(lx, h); g.moveTo(0, ly); g.lineTo(w, ly); g.stroke();
+  });
+}
+function setXY(x, y) { const X = Math.min(D.W, Math.max(0, x)), Y = Math.min(D.H, Math.max(0, y)); for (const id of ['x', 'x2']) $(id).value = X; for (const id of ['y', 'y2']) $(id).value = Y; }
+function heatEvents() {
+  for (const c of heatCanvases()) {
+    let drag = null, moved = 0;
+    c.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; moved = 0; c.setPointerCapture(e.pointerId); });
+    c.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy); HV.cx -= dx / HV.s; HV.cy += dy / HV.s; drag = [e.clientX, e.clientY]; draw(); });
+    c.addEventListener('pointerup', e => {
+      if (drag && moved < 6 && D) {
+        const r = c.getBoundingClientRect();
+        setXY((e.clientX - r.left - r.width / 2) / HV.s + HV.cx, HV.cy - (e.clientY - r.top - r.height / 2) / HV.s);
+      }
+      drag = null; draw();
+    });
+    c.addEventListener('wheel', e => { e.preventDefault(); const r = c.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, mx = (px - r.width / 2) / HV.s + HV.cx, my = HV.cy - (py - r.height / 2) / HV.s; HV.s *= e.deltaY < 0 ? 1.25 : 0.8; HV.cx = mx - (px - r.width / 2) / HV.s; HV.cy = my + (py - r.height / 2) / HV.s; draw(); }, {passive: false});
+  }
+  $('hzIn').addEventListener('click', () => { HV.s *= 1.4; draw(); }); $('hzOut').addEventListener('click', () => { HV.s /= 1.4; draw(); });
+  $('hzEnv').addEventListener('click', () => { fitEnv(); draw(); }); $('hzPol').addEventListener('click', () => { fitPol(); draw(); });
+}
+async function loadHeat(id) {
+  if (hcache[id]) return hcache[id];
+  const h = decodeHeat(await getJSON(`heat_${id}.json`)); buildHeat(h); hcache[id] = h; return h;
+}
+
+
+/* ---------- fustes TLS ---------- */
+let FS = null, FD = null;
+const fcache = {}, bcache = {};
+function decPts(u8, off, n) {
+  const dv = new DataView(u8.buffer, u8.byteOffset + off, n * 7), X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n), F = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const o = i * 7; X[i] = dv.getInt16(o, true) / 100; Y[i] = dv.getInt16(o + 2, true) / 100; Z[i] = dv.getInt16(o + 4, true) / 100; F[i] = dv.getUint8(o + 6); }
+  return {X, Y, Z, F, n, hg: {}};
+}
+async function loadFustes(id) {
+  if (!fcache[id]) {
+    const j = await getJSON(`fustes_${id}.json`);
+    const u8 = await getBytes(`fr_${id}.bin`, got => { if (want === id) $('finfo').textContent = `Cargando la franja del DAP: ${fmt(got / 1048576, 1)} MB…`; }), fr = {};
+    for (const k of KEYS) fr[k] = decPts(u8, j.franja[k].o, j.franja[k].n);
+    fcache[id] = {id, R: j.radio, st: j.fustes, fr, grupos: j.grupos};
+  }
+  return fcache[id];
+}
+function stemLabel(t) { return `${t.id} · DAP ${t.dap ? fmt(t.dap * 100, 0) + ' cm' : 'sin dato'}`; }
+function showFustes(id) {
+  FS = null; FD = null; $('fdet').hidden = true; $('fsel').innerHTML = ''; $('finfo').textContent = 'Cargando fustes…';
+  loadFustes(id).then(f => {
+    if (want !== id) return; FS = f;
+    $('fsel').innerHTML = '<option value="">Elegir un fuste</option>' + f.st.map((t, i) => `<option value="${i}">${esc(stemLabel(t))}</option>`).join('');
+    const daps = f.st.map(t => t.dap).filter(v => v > 0).sort((a, b) => a - b);
+    $('finfo').textContent = `${f.st.length} fustes TLS en la caja del rodal` + (daps.length ? `, DAP mediano ${fmt(daps[daps.length >> 1] * 100, 0)} cm.` : '.');
+    draw();
+  }).catch(err => { if (want === id) $('finfo').textContent = `No se pudieron cargar los fustes de ${id} (${err.message}).`; });
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+async function selectStem(i) {
+  if (!FS || !(i >= 0)) return;
+  const t = FS.st[i], id = FS.id; $('fsel').value = i;
+  $('fdet').hidden = false; $('fdt').textContent = `Fuste ${t.id}: cargando…`;
+  try {
+    const key = `${id}_${t.c}`;
+    if (!bcache[key]) bcache[key] = await getBytes(`fcol_${key}.bin`, got => { $('fdt').textContent = `Fuste ${t.id}: cargando ${fmt(got / 1048576, 1)} MB…`; });
+    if (!FS || FS.id !== id) return;
+    const u8 = bcache[key], cols = {}; let off = t.o;
+    KEYS.forEach((k, j) => { cols[k] = decPts(u8, off, t.n[j]); off += t.n[j] * 7; });
+    FD = {i, t, cols, R: FS.R};
+    $('fdt').textContent = `Fuste ${t.id}: DAP ${t.dap ? fmt(t.dap * 100, 0) + ' cm' : 'sin dato'}${t.q ? ' (' + t.q + ')' : ''}, E ${fmt(D.o[0] + t.x, 1)} N ${fmt(D.o[1] + t.y, 1)}. Puntos en la columna: ` + KEYS.map((k, j) => `${k} ${t.n[j].toLocaleString('es-CL')}`).join(' · ');
+    for (const k of KEYS) { $('dx' + k).value = 0; $('dy' + k).value = 0; $('dh' + k).value = 1.3; $('dv' + k).value = 1.3; }
+    draw();
+  } catch (err) { $('fdt').textContent = `No se pudo cargar el fuste ${t.id} (${err.message}).`; }
+}
+
+function drawFPlan(S) {
+  const cv = $('fp'), [g, w, h] = setup(cv, Math.min(1.1, Math.max(0.6, D.H / D.W))), s = Math.min(w / D.W, h / D.H);
+  const ox = (w - D.W * s) / 2, oy = (h - D.H * s) / 2; cv.pv = {ox, oy, s};
+  const P = (x, y) => [ox + x * s, oy + (D.H - y) * s];
+  const hc = +$('fh').value, half = +$('ft').value / 2;
+  const keep = (c, i) => { const v = hg(c, nref)[i]; return v >= hc - half && v <= hc + half; };
+  drawPts(g, S, keep, (c, i) => P(c.X[i], c.Y[i]), FS.fr);
+  g.strokeStyle = col.ink; g.lineWidth = 1.5; g.beginPath(); D.poly.forEach(([x, y], k) => { const [px, py] = P(x, y); k ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke();
+  FS.st.forEach((t, i) => {
+    const [px, py] = P(t.x, t.y), r = Math.max(3.5, (t.dap || 0.2) / 2 * s), sel = FD && FD.i === i;
+    g.beginPath(); g.arc(px, py, r, 0, 7);
+    if (sel) { g.fillStyle = col.DTM; g.globalAlpha = 0.35; g.fill(); g.globalAlpha = 1; g.strokeStyle = col.DTM; g.lineWidth = 2.5; }
+    else { g.strokeStyle = col.ink; g.lineWidth = 1.2; }
+    g.stroke();
+  });
+  scaleBar(g, s, ox + 12, oy + D.H * s - 12);
+  const cnt = KEYS.map(k => { if (!S.vis[k]) return null; const c = FS.fr[k]; let n = 0; for (let i = 0; i < c.n; i++) if (keep(c, i)) n++; return k + ' ' + n.toLocaleString('es-CL'); }).filter(Boolean);
+  $('rfp').textContent = `Puntos en la franja: ${cnt.join(' · ')}. ${FS.st.length} fustes TLS.`;
+}
+
+// rango vertical común de los nueve paneles del fuste: del suelo al punto más alto de las tres nubes
+function fRange() {
+  const key = nref; if (FD.rng && FD.rng.k === key) return FD.rng;
+  let hi = 2, lo = 0, v = [];
+  for (const k of KEYS) { const c = FD.cols[k], H = hg(c, nref); for (let i = 0; i < c.n; i++) if (isFinite(H[i])) { if (H[i] > hi) hi = H[i]; if (i % 3 === 0) v.push(H[i]); } }
+  v.sort((a, b) => a - b); if (v.length) lo = v[Math.floor(v.length * 0.002)];
+  FD.rng = {k: key, lo: Math.max(-6, Math.min(-1, Math.floor(lo))), hi: Math.ceil(hi)};
+  return FD.rng;
+}
+
+function drawCross(k, S) {
+  const cv = $('dc' + k), [g, w, h] = setup(cv, 1), R = FD.R, s = w / (2 * R), c = FD.cols[k], t = FD.t;
+  const P = (u, v) => [w / 2 + u * s, h / 2 - v * s];
+  placeH($('dx' + k), 0, w); placeV($('dy' + k), 0, h);
+  const hc = S.dh, half = S.dt / 2, H = hg(c, nref);
+  let n = 0;
+  if (S.vis[k]) {
+    g.fillStyle = col[k]; g.globalAlpha = 0.6; const r = S.ps + 0.4;
+    for (let i = 0; i < c.n; i++) if (H[i] >= hc - half && H[i] <= hc + half) {
+      const gnd = k === 'ULS' && S.gnd && c.F[i]; if (gnd) continue;
+      const [px, py] = P(c.X[i] - t.x, c.Y[i] - t.y); g.fillRect(px - r / 2, py - r / 2, r, r); n++;
+    }
+    if (k === 'ULS' && S.gnd) { g.fillStyle = col.GND; for (let i = 0; i < c.n; i++) if (c.F[i] && H[i] >= hc - half && H[i] <= hc + half) { const [px, py] = P(c.X[i] - t.x, c.Y[i] - t.y); g.fillRect(px - 1.5, py - 1.5, 3, 3); n++; } }
+    g.globalAlpha = 1;
+  }
+  g.strokeStyle = col.mute; g.lineWidth = 1; g.setLineDash([3, 4]);
+  g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+  if (t.dap) { g.setLineDash([5, 3]); g.strokeStyle = col.DTM; g.lineWidth = 1.5; g.beginPath(); g.arc(w / 2, h / 2, t.dap / 2 * s, 0, 7); g.stroke(); }
+  g.setLineDash([]); g.strokeStyle = col.ink; g.globalAlpha = 0.5; g.lineWidth = 1;
+  for (const d of [-S.dw / 2, S.dw / 2]) {
+    let [a, b] = P(0, S.dy + d); g.beginPath(); g.moveTo(0, b); g.lineTo(w, b); g.stroke();
+    [a, b] = P(S.dx + d, 0); g.beginPath(); g.moveTo(a, 0); g.lineTo(a, h); g.stroke();
+  }
+  g.globalAlpha = 1; scaleBar(g, s, 12, h - 12);
+  $('rc' + k).textContent = S.vis[k] ? `${n.toLocaleString('es-CL')} puntos en el corte` : 'Nube apagada';
+}
+
+function drawStemProfile(k, along, S) {
+  const cv = $((along === 'x' ? 'dxz' : 'dyz') + k), [g, w, h] = setup(cv, 1.6), R = FD.R, c = FD.cols[k], t = FD.t;
+  const {lo, hi} = fRange(), s = Math.min(w / (2 * R), (h - 16) / (hi - lo + 1)), ox = (w - 2 * R * s) / 2, z0 = h - 8;
+  const map = (u, z) => [ox + (u + R) * s, z0 - (z - lo) * s];
+  const hs = $((along === 'x' ? 'dh' : 'dv') + k); placeV(hs, 0, h);
+  hs.min = (lo - 8 / s).toFixed(3); hs.max = (lo + (h - 8) / s).toFixed(3); hs.value = S.dh;
+  g.strokeStyle = col.mute; g.fillStyle = col.mute; g.lineWidth = 1; g.font = '13px Literata, Georgia, serif';
+  for (let z = Math.ceil(lo / 5) * 5; z <= hi; z += 5) { const y = z0 - (z - lo) * s; g.globalAlpha = z === 0 ? 0.6 : 0.25; g.beginPath(); g.moveTo(ox, y); g.lineTo(ox + 2 * R * s, y); g.stroke(); g.globalAlpha = 1; g.fillText(fmt(z, 0) + ' m', ox + 3, y - 3); }
+  const pos = along === 'x' ? S.dy : S.dx, half = S.dw / 2, H = hg(c, nref);
+  const U = along === 'x' ? c.X : c.Y, V = along === 'x' ? c.Y : c.X, u0 = along === 'x' ? t.x : t.y, v0 = along === 'x' ? t.y : t.x;
+  if (S.vis[k]) {
+    const r = S.ps;
+    for (const pass of [0, 1]) {
+      if (pass && !(k === 'ULS' && S.gnd)) continue;
+      g.fillStyle = pass ? col.GND : col[k]; g.globalAlpha = pass ? 0.85 : 0.55;
+      for (let i = 0; i < c.n; i++) {
+        if (Math.abs(V[i] - v0 - pos) > half || !isFinite(H[i])) continue;
+        const gnd = k === 'ULS' && S.gnd && c.F[i]; if (pass ? !gnd : gnd) continue;
+        const [px, py] = map(U[i] - u0, H[i]); g.fillRect(px - r / 2, py - r / 2, r, r);
+      }
+    }
+    g.globalAlpha = 1;
+  }
+  // DTM en la franja, menos el DTM restado
+  for (const [nm, on, cl] of [['TLS', S.dtm, col.DTM], ['ULS', S.dtu, col.DTU], ['MLS', S.dtmm, col.DTMM]]) {
+    if (!on || !D.dtm[nm]) continue;
+    g.beginPath(); let st = false;
+    for (let u = -R; u <= R + 1e-6; u += 0.1) {
+      const x = along === 'x' ? t.x + u : t.x + pos, y = along === 'x' ? t.y + pos : t.y + u;
+      const z = dtmAt(D, nm, x, y) - dtmAt(D, nref, x, y);
+      if (!isFinite(z)) { st = false; continue; }
+      const [px, py] = map(u, z); st ? g.lineTo(px, py) : g.moveTo(px, py); st = true;
+    }
+    g.save(); g.strokeStyle = col.panel; g.lineWidth = 5; g.globalAlpha = 0.8; g.stroke(); g.restore();
+    g.strokeStyle = cl; g.lineWidth = 2.2; g.stroke();
+  }
+  g.strokeStyle = col.ink; g.lineWidth = 1; g.globalAlpha = 0.6; const yh = z0 - (S.dh - lo) * s; g.beginPath(); g.moveTo(ox, yh); g.lineTo(ox + 2 * R * s, yh); g.stroke();
+  g.globalAlpha = 1; g.strokeStyle = col.mute; g.setLineDash([3, 4]);
+  const ax = ox + R * s, other = ox + (R + (along === 'x' ? S.dx : S.dy)) * s;
+  g.beginPath(); g.moveTo(ax, 0); g.lineTo(ax, h); g.stroke();
+  if (Math.abs(other - ax) > 1) { g.beginPath(); g.moveTo(other, 0); g.lineTo(other, h); g.stroke(); }
+  g.setLineDash([]); scaleBar(g, s, ox + 2 * R * s - 70, 22);
+}
+
+function drawStem(S) {
+  if (!FD) return;
+  S.dx = +$('dxTLS').value; S.dy = +$('dyTLS').value; S.dh = +$('dhTLS').value; S.dt = +$('dt').value; S.dw = +$('dw').value;
+  for (const o of $$('output.dho')) o.textContent = fmt(S.dh, 2) + ' m sobre el DTM ' + nref;
+  for (const k of KEYS) { drawCross(k, S); drawStemProfile(k, 'x', S); drawStemProfile(k, 'y', S); }
+}
+
+function buildStemGrid() {
+  const cell = (k, kind) => {
+    if (kind === 'c') return `<div class="view"><h3>${k}: corte transversal</h3><div class="cg"><canvas id="dc${k}" aria-label="Corte transversal ${k} centrado en el fuste"></canvas>` +
+      `<input type="range" class="vr" id="dy${k}" step="any" aria-label="Posición Y del perfil XZ"><input type="range" class="hr" id="dx${k}" step="any" aria-label="Posición X del perfil YZ"><span></span></div>` +
+      `<div class="axl"><span>Altura: <output class="dho"></output></span></div><p class="read" id="rc${k}"></p></div>`;
+    const id = kind === 'x' ? 'dxz' + k : 'dyz' + k, sl = kind === 'x' ? 'dh' + k : 'dv' + k;
+    return `<div class="view"><h3>${k}: perfil ${kind === 'x' ? 'oeste – este (XZ)' : 'sur – norte (YZ)'}</h3><div class="cg"><canvas id="${id}" aria-label="Perfil ${kind === 'x' ? 'XZ' : 'YZ'} ${k} centrado en el fuste"></canvas>` +
+      `<input type="range" class="vr" id="${sl}" step="any" aria-label="Altura del corte transversal"></div></div>`;
+  };
+  $('fgrid').innerHTML = ['c', 'x', 'y'].map(kind => KEYS.map(k => cell(k, kind)).join('')).join('');
+  for (const k of KEYS) { for (const p of ['dx', 'dy']) { const e = $(p + k); e.min = -3; e.max = 3; e.value = 0; } }
+  const link = ids => { for (const id of ids) $(id).addEventListener('input', () => { for (const o of ids) if (o !== id) $(o).value = $(id).value; draw(); }); };
+  link(KEYS.map(k => 'dx' + k)); link(KEYS.map(k => 'dy' + k)); link(KEYS.flatMap(k => ['dh' + k, 'dv' + k]));
+  for (const id of ['fh', 'ft', 'dt', 'dw']) $(id).addEventListener('input', draw);
+  $('fsel').addEventListener('change', () => { if ($('fsel').value !== '') selectStem(+$('fsel').value); });
+  $('fp').addEventListener('click', ev => {
+    const cv = $('fp'); if (!FS || !cv.pv) return; const rc = cv.getBoundingClientRect(), {ox, oy, s} = cv.pv;
+    const x = (ev.clientX - rc.left - ox) / s, y = D.H - (ev.clientY - rc.top - oy) / s;
+    let best = -1, bd = 1e9; FS.st.forEach((t, i) => { const d = Math.hypot(t.x - x, t.y - y); if (d < bd) { bd = d; best = i; } });
+    if (best >= 0 && bd * s < Math.max(14, (FS.st[best].dap || 0) / 2 * s + 6)) selectStem(best);
+  });
+}
+
+let raf = 0;
+function draw() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    const S = state();
+    const ht = D ? fmt(D.o[2] + S.h, 1) + ' m' : '';
+    for (const o of $$('output.ho')) o.textContent = ht;
+    for (const o of $$('output.hno')) o.textContent = fmt(S.hn, 1) + ' m sobre el DTM ' + nref;
+    for (const o of $$('output.yo')) o.textContent = D ? `N ${fmt(D.o[1] + S.y, 1)}` : '';
+    for (const o of $$('output.xo')) o.textContent = D ? `E ${fmt(D.o[0] + S.x, 1)}` : '';
+    if (!D) return;
+    drawHeat(S);
+    drawPlan(V1, null, S); drawProfile(V1, null, 'x', S); drawProfile(V1, null, 'y', S);
+    drawPlan(V2, nref, S); drawProfile(V2, nref, 'x', S); drawProfile(V2, nref, 'y', S);
+    $('fho').textContent = fmt(+$('fh').value, 2) + ' m sobre el DTM ' + nref;
+    if (FS && FS.id === D.id) drawFPlan(S);
+    drawStem(S);
+  });
+}
+
+function setNorm(m) {
+  if (!D.dtm[m]) m = 'TLS';
+  nref = m; for (const k of ['ULS', 'TLS', 'MLS']) $('n' + k).classList.toggle('sel', m === k);
+  $('nMLS').disabled = !D.dtm.MLS;
+  draw();
+}
+
+async function fetchStand(id) {
+  return getJSON(`${id}.json`, got => { if (want === id) $('load').textContent = `Cargando ${id}: ${fmt(got / 1048576, 1)} MB…`; });
+}
+
+function summary() {
+  const r = D.res, e = IDX.find(s => s.id === D.id) || {};
+  $('sum').innerHTML = `<b>${D.id}</b>: polígono ${fmt(r.area_m2, 0)} m². Suelo ULS medido en ${pct(r.uls_medido)} del polígono, el resto rellenado. ` +
+    `DTM TLS − DTM ULS: mediana ${fmt(r.dif_mediana, 2)} m, NMAD ${fmt(r.dif_nmad, 2)} m; el TLS queda más de 1 m sobre el ULS en ${pct(r.tls_sobre_1m)} y más de 1 m bajo en ${pct(r.tls_bajo_1m)}. ` +
+    (r.mls_medido != null ? `DTM MLS (suelo por CSF, solo donde el MLS ve): medido en ${pct(r.mls_medido)} del polígono, cubre ${pct(r.mls_valido)}; DTM MLS − DTM ULS mediana ${fmt(r.mls_uls_mediana, 2)} m, NMAD ${fmt(r.mls_uls_nmad, 2)} m, más de 1 m sobre el ULS en ${pct(r.mls_sobre_1m)}. ` : '') +
+    `Referencia: <b>DTM ${e.ref || 'TLS'}</b>.`;
+}
+
+async function select(id) {
+  want = id;
+  for (const b of $$('.stand')) b.classList.toggle('sel', b.dataset.id === id);
+  try { if (location.hash !== '#' + id) location.hash = id; } catch (e) {}
+  try {
+    if (!cache[id]) { $('load').textContent = `Cargando ${id}…`; const j = await fetchStand(id); $('load').textContent = `Preparando ${id}…`; cache[id] = decode(j); }
+  } catch (err) { if (want === id) $('load').textContent = `No se pudieron cargar los datos de ${id} (${err.message}).`; return; }
+  if (want !== id) return;
+  D = cache[id]; $('load').textContent = '';
+  HT = null;
+  loadHeat(id).then(h => { if (want !== id) return; HT = h; for (const k of KEYS) { const f = h.fuentes[k]; $('hc' + k).textContent = f ? `${f.tipo}, ${fmt(f.puntos / 1e6, 1)} M pts` : 'sin nube'; } fitPol(); draw(); }).catch(err => { if (want === id) $('load').textContent = `No se pudo cargar la cobertura de ${id} (${err.message}).`; });
+  for (const k of KEYS) for (const e of $$('em.n' + k)) e.textContent = D.c[k].n.toLocaleString('es-CL') + ' pts';
+  for (const e of $$('label.lDTMM')) e.hidden = !D.dtm.MLS;
+  summary();
+  showFustes(id);
+  if (D.zg == null) {
+    const z = D.c.ULS.Z, f = D.c.ULS.F; let gz = []; for (let i = 0; i < z.length; i += 7) if (f[i]) gz.push(z[i]); gz.sort((a, b) => a - b);
+    D.zg = gz.length ? gz[Math.floor(gz.length / 2)] : 0;
+  }
+  // cada rodal resta por defecto su DTM de referencia
+  setNorm((IDX.find(s => s.id === id) || {}).ref || 'TLS');
+  setXY(D.W / 2, D.H / 2);
+  for (const k of ['x', 'x2']) $(k).max = D.W; for (const k of ['y', 'y2']) $(k).max = D.H; setXY(D.W / 2, D.H / 2);
+  for (const k of ['h', 'h2']) { $(k).min = -1; $(k).max = D.Z + 1; $(k).value = Math.min(D.Z, D.zg + 1.3); }
+  for (const k of ['hn', 'hn2']) { $(k).min = -20; $(k).max = 80; $(k).value = 1.3; }
+  draw();
+}
+
+async function start() {
+  readColors();
+  $('heats').innerHTML = [['TLS', 'tls'], ['MLS', 'mls'], ['ULS', 'uls']].map(([k, c]) => `<figure><figcaption><b><span class="sw ${c}"></span> ${k}</b><span id="hc${k}"></span></figcaption><canvas id="hm${k}" aria-label="Mapa de cobertura ${k}"></canvas></figure>`).join('');
+  heatEvents();
+  IDX = await getJSON('indice.json');
+  $('stands').innerHTML = IDX.map(s => `<button class="stand" type="button" data-id="${s.id}"><b>${s.id}</b><span>DTM TLS &gt; 1 m sobre el ULS en ${pct(s.tls_sobre_1m)} del polígono</span>${s.ref === 'ULS' ? '<i>referencia: DTM ULS</i>' : ''}</button>`).join('');
+  for (const b of $$('.stand')) b.addEventListener('click', () => select(b.dataset.id));
+  // la leyenda va dos veces (sobre cada hilera de cortes); las casillas con la misma clave se mueven juntas
+  const legHTML = LEG.map(([k, sw, txt]) => `<label${k === 'DTMM' ? ' class="lDTMM"' : ''}><input type="checkbox" data-k="${k}" checked><span class="${sw}"></span>${txt}${KEYS.includes(k) ? ` <em class="n${k}"></em>` : ''}</label>`).join('');
+  for (const el of $$('[data-leg]')) el.innerHTML = legHTML;
+  for (const cb of $$('[data-leg] input')) cb.addEventListener('input', () => { for (const o of $$(`[data-leg] input[data-k="${cb.dataset.k}"]`)) o.checked = cb.checked; draw(); });
+  for (const id of ['t', 'w', 'ps']) $(id).addEventListener('input', draw);
+  buildStemGrid();
+  // controles enlazados: posiciones X/Y en ambas plantas, altura en ambos perfiles de cada fila
+  const link = (ids) => { for (const id of ids) $(id).addEventListener('input', () => { for (const o of ids) if (o !== id) $(o).value = $(id).value; draw(); }); };
+  link(['x', 'x2']); link(['y', 'y2']); link(['h', 'h2']); link(['hn', 'hn2']);
+  for (const k of ['ULS', 'TLS', 'MLS']) $('n' + k).addEventListener('click', () => setNorm(k));
+  for (const id of ['cp', 'cpn']) $(id).addEventListener('click', ev => {
+    const cv = $(id); if (!D || !cv.pv) return; const rc = cv.getBoundingClientRect(), {ox, oy, s} = cv.pv;
+    setXY((ev.clientX - rc.left - ox) / s, D.H - (ev.clientY - rc.top - oy) / s); draw();
+  });
+  const ro = new ResizeObserver(draw); ro.observe($('cp'));
+  const re = () => { readColors(); for (const h of Object.values(hcache)) buildHeat(h); draw(); };
+  new MutationObserver(re).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', re);
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (IDX.some(s => s.id === id) && id !== want) select(id); });
+  const h = location.hash.slice(1);
+  select(IDX.some(s => s.id === h) ? h : 'nativo_02');
+}
+
+const report = m => { $('load').textContent = 'Error en la página: ' + m; };
+window.addEventListener('error', e => report(e.message));
+window.addEventListener('unhandledrejection', e => report(e.reason && e.reason.message || e.reason));
+// pantalla de acceso: misma clave de sesión que el comparador
+function go() { $('gate').hidden = true; start().catch(err => report(err.message)); }
+$('gform').addEventListener('submit', async e => {
+  e.preventDefault(); $('gb').disabled = true; $('gerr').textContent = 'Verificando…';
+  try {
+    KEY = await deriveKey($('gu').value.trim(), $('gp').value);
+    try { sessionStorage.setItem('cmpk', btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw', KEY))))); } catch (_) {}
+    $('gerr').textContent = ''; go();
+  } catch (_) { $('gerr').textContent = 'Usuario o contraseña incorrectos.'; } finally { $('gb').disabled = false; }
+});
+(async () => { try { const s = sessionStorage.getItem('cmpk'); if (s) { KEY = await crypto.subtle.importKey('raw', unb64(s), 'AES-GCM', false, ['decrypt']); go(); } } catch (_) {} })();
+}
+</script>
+</body>
+</html>
