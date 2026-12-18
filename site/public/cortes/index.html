@@ -203,11 +203,8 @@ footer.band{border-top:1px solid var(--rule)}
 </div>
 <div id="fdet" hidden>
 <h3 id="fdt" class="fdt"></h3>
-<div class="ctl"><label for="dt">Grosor del corte transversal</label><select id="dt"><option value="0.02">2 cm</option><option value="0.05">5 cm</option><option value="0.1" selected>10 cm</option><option value="0.2">20 cm</option><option value="0.5">50 cm</option></select>
-<label for="dw">Ancho de franja de los perfiles</label><select id="dw"><option value="0.1">10 cm</option><option value="0.2" selected>20 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option></select>
-<label for="dz">Perfiles</label><select id="dz"><option value="all" selected>todo el alto (X estirado)</option><option value="z11">1:1, 4 m en torno al corte</option></select></div>
 <div class="row" id="fgrid"></div>
-<p class="note" style="margin-top:10px">Todo centrado en el fuste TLS (cruz punteada; círculo: DAP del detector), en una ventana de ±1,2 m. Columnas con vóxel de 2 cm y hasta 15 mil puntos por nube, sorteados al azar en toda la altura; la última fila es estática y muestra todos los puntos de la franja de 1,2–1,4 m, sin vóxel. En cada corte transversal, el deslizador de abajo mueve el perfil YZ en X y el del costado mueve el perfil XZ en Y. El deslizador al costado de cada perfil fija la altura del corte transversal. En «todo el alto» el perfil llega al punto más alto de las tres nubes y el eje X está estirado (el factor va abajo a la derecha); en «1:1» la escala es igual en ambos ejes.</p>
+<p class="note" style="margin-top:10px">Corte de la franja de 1,2–1,4 m sobre el DTM de referencia del rodal, centrado en el fuste TLS (cruz punteada; círculo: DAP del detector), en una ventana de ±1,2 m. Se dibujan todos los puntos de cada nube en esa franja, sin vóxel ni submuestreo.</p>
 </div>
 </div>
 </section>
@@ -561,9 +558,7 @@ async function selectStem(i) {
     KEYS.forEach((k, j) => { cols[k] = decPts(u8, off, t.n[j]); off += t.n[j] * 7; });
     if (t.n.length >= 6) KEYS.forEach((k, j) => { est[k] = decPts(u8, off, t.n[3 + j]); off += t.n[3 + j] * 7; });
     FD = {i, t, cols, est, R: FS.R};
-    for (const k of KEYS) for (const p of ['dx', 'dy']) { $(p + k).min = -FS.R; $(p + k).max = FS.R; }
-    $('fdt').textContent = `Fuste ${t.id}: DAP ${t.dap ? fmt(t.dap * 100, 0) + ' cm' : 'sin dato'}${t.q ? ' (' + t.q + ')' : ''}, E ${fmt(D.o[0] + t.x, 1)} N ${fmt(D.o[1] + t.y, 1)}. Puntos en la columna de ±${fmt(FS.R, 1)} m: ` + KEYS.map((k, j) => `${k} ${t.n[j].toLocaleString('es-CL')}`).join(' · ') + '.';
-    for (const k of KEYS) { $('dx' + k).value = 0; $('dy' + k).value = 0; $('dh' + k).value = 1.3; $('dv' + k).value = 1.3; }
+    $('fdt').textContent = `Fuste ${t.id}: DAP ${t.dap ? fmt(t.dap * 100, 0) + ' cm' : 'sin dato'}${t.q ? ' (' + t.q + ')' : ''}, E ${fmt(D.o[0] + t.x, 1)} N ${fmt(D.o[1] + t.y, 1)}. Puntos en la franja de ${fmt(FS.est[0], 1)}–${fmt(FS.est[1], 1)} m: ` + KEYS.map((k, j) => `${k} ${(t.n[3 + j] || 0).toLocaleString('es-CL')}`).join(' · ') + '.';
     draw();
   } catch (err) { $('fdt').textContent = `No se pudo cargar el fuste ${t.id} (${err.message}).`; }
 }
@@ -710,10 +705,8 @@ function drawStatic(k, S) {
 
 function drawStem(S) {
   if (!FD) return;
-  S.dx = +$('dxTLS').value; S.dy = +$('dyTLS').value; S.dh = +$('dhTLS').value; S.dt = +$('dt').value; S.dw = +$('dw').value; S.dz = $('dz').value;
-  for (const o of $$('output.dho')) o.textContent = fmt(S.dh, 2) + ' m sobre el DTM ' + nref;
   for (const o of $$('span.esth')) o.textContent = `${fmt(FS.est[0], 1)}–${fmt(FS.est[1], 1)} m sobre el DTM ${FS.ref}`;
-  for (const k of KEYS) { drawCross(k, S); drawStemProfile(k, 'x', S); drawStemProfile(k, 'y', S); drawStatic(k, S); }
+  for (const k of KEYS) drawStatic(k, S);
 }
 
 function buildStemGrid() {
@@ -721,17 +714,14 @@ function buildStemGrid() {
     if (kind === 'c') return `<div class="view"><h3>${k}: corte transversal</h3><div class="cg"><canvas id="dc${k}" aria-label="Corte transversal ${k} centrado en el fuste"></canvas>` +
       `<input type="range" class="vr" id="dy${k}" step="any" aria-label="Posición Y del perfil XZ"><input type="range" class="hr" id="dx${k}" step="any" aria-label="Posición X del perfil YZ"><span></span></div>` +
       `<div class="axl"><span>Altura: <output class="dho"></output></span></div><p class="read" id="rc${k}"></p></div>`;
-    if (kind === 'e') return `<div class="view"><h3>${k}: corte estático, todos los puntos</h3><div class="cg"><canvas id="de${k}" aria-label="Corte estático ${k} con todos los puntos de la franja del DAP"></canvas><span></span></div>` +
+    if (kind === 'e') return `<div class="view"><h3>${k}</h3><div class="cg"><canvas id="de${k}" aria-label="Corte estático ${k} con todos los puntos de la franja del DAP"></canvas><span></span></div>` +
       `<div class="axl"><span>Franja: <span class="esth"></span></span></div><p class="read" id="re${k}"></p></div>`;
     const id = kind === 'x' ? 'dxz' + k : 'dyz' + k, sl = kind === 'x' ? 'dh' + k : 'dv' + k;
     return `<div class="view"><h3>${k}: perfil ${kind === 'x' ? 'oeste – este (XZ)' : 'sur – norte (YZ)'}</h3><div class="cg"><canvas id="${id}" aria-label="Perfil ${kind === 'x' ? 'XZ' : 'YZ'} ${k} centrado en el fuste"></canvas>` +
       `<input type="range" class="vr" id="${sl}" step="any" aria-label="Altura del corte transversal"></div></div>`;
   };
-  $('fgrid').innerHTML = ['c', 'x', 'y', 'e'].map(kind => KEYS.map(k => cell(k, kind)).join('')).join('');
-  for (const k of KEYS) { for (const p of ['dx', 'dy']) { const e = $(p + k); e.min = -1.2; e.max = 1.2; e.value = 0; } }
-  const link = ids => { for (const id of ids) $(id).addEventListener('input', () => { for (const o of ids) if (o !== id) $(o).value = $(id).value; draw(); }); };
-  link(KEYS.map(k => 'dx' + k)); link(KEYS.map(k => 'dy' + k)); link(KEYS.flatMap(k => ['dh' + k, 'dv' + k]));
-  for (const id of ['fh', 'ft', 'dt', 'dw', 'dz']) $(id).addEventListener('input', draw);
+  $('fgrid').innerHTML = KEYS.map(k => cell(k, 'e')).join('');
+  for (const id of ['fh', 'ft']) $(id).addEventListener('input', draw);
   $('fsel').addEventListener('change', () => { if ($('fsel').value !== '') selectStem(+$('fsel').value); });
   $('fp').addEventListener('click', ev => {
     const cv = $('fp'); if (!FS || !cv.pv) return; const rc = cv.getBoundingClientRect(), {ox, oy, s} = cv.pv;
