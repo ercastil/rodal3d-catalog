@@ -209,7 +209,7 @@ footer.band{border-top:1px solid var(--rule)}
 <div id="fdet" hidden>
 <h3 id="fdt" class="fdt"></h3>
 <div class="fgrid" id="fgrid"></div>
-<p class="note" style="margin-top:10px">Todo con todos los puntos de cada nube, sin vóxel ni submuestreo, centrado en el fuste TLS (cruz punteada; círculo rojo: DAP del detector) en una ventana de ±1,2 m. Primera fila: corte de 1,2–1,4 m sobre el DTM de referencia del rodal. Filas de perfiles: franja de 20 cm de ancho por el centro del fuste, con todo el alto, sobre el DTM elegido en «Restar»; la banda roja marca la altura del corte. Los perfiles están a escala 1:1 en ambos ejes, con todo el alto (franja oscura: ventana de ±1,2 m).</p>
+<p class="note" style="margin-top:10px">Todo con todos los puntos de cada nube, sin vóxel ni submuestreo, centrado en el fuste TLS (cruz punteada; círculo rojo: DAP del detector) Primera fila: corte de 1,2–1,4 m sobre el DTM de referencia del rodal, en una ventana de ±1,2 m. Filas de perfiles: franja de 20 cm de ancho y 5 m de largo (±2,5 m) por el centro del fuste, con todo el alto, sobre el DTM elegido en «Restar»; la banda roja marca la altura del corte. Los perfiles están a escala 1:1 en ambos ejes, con todo el alto (franja oscura: los 5 m del perfil).</p>
 </div>
 </div>
 </div>
@@ -535,7 +535,7 @@ async function loadFustes(id) {
     const j = await getJSON(`fustes_e_${id}.json`);
     const u8 = await getBytes(`fre_${id}.bin`, got => { if (want === id) $('finfo').textContent = `Cargando la franja del DAP: ${fmt(got / 1048576, 1)} MB…`; }), fr = {};
     for (const k of KEYS) fr[k] = decPts(u8, j.franja[k].o, j.franja[k].n);
-    fcache[id] = {id, R: j.radio, ref: j.ref, est: j.estatico_m || [1.2, 1.4], sw: j.perfil_m || 0.2, st: j.fustes, fr, grupos: j.grupos};
+    fcache[id] = {id, R: j.radio, ref: j.ref, est: j.estatico_m || [1.2, 1.4], sw: j.perfil_m || 0.2, rp: j.radio_perfil || j.radio, st: j.fustes, fr, grupos: j.grupos};
   }
   return fcache[id];
 }
@@ -715,7 +715,7 @@ function drawStatic(k, S) {
 
 function drawStaticProfile(k, along, S) {
   // escala 1:1 con todo el alto: el panel crece en alto hasta Hmax y el ancho dibujado se ajusta a esa escala
-  const cv = $((along === 'x' ? 'dsx' : 'dsy') + k), R = FD.R, t = FD.t, c = (along === 'x' ? FD.xz : FD.yz)[k];
+  const cv = $((along === 'x' ? 'dsx' : 'dsy') + k), R = FS.rp || FD.R, t = FD.t, c = (along === 'x' ? FD.xz : FD.yz)[k];
   const {lo, hi} = fRange(), W0 = cv.clientWidth || 300, Hmax = Math.min(1100, Math.max(600, innerHeight * 0.9));
   const s = Math.min(W0 / (2 * R), (Hmax - 16) / (hi - lo + 1)), [g, w, h] = setup(cv, Math.ceil((hi - lo + 1) * s + 16) / W0);
   const sx = s, sz = s, ox = (w - 2 * R * s) / 2, z0 = h - 8;
