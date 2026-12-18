@@ -209,7 +209,7 @@ footer.band{border-top:1px solid var(--rule)}
 <div id="fdet" hidden>
 <h3 id="fdt" class="fdt"></h3>
 <div class="fgrid" id="fgrid"></div>
-<p class="note" style="margin-top:10px">Todo con todos los puntos de cada nube, sin vóxel ni submuestreo, centrado en el fuste TLS (cruz punteada; círculo rojo: DAP del detector) en una ventana de ±1,2 m. Primera fila: corte de 1,2–1,4 m sobre el DTM de referencia del rodal. Filas de perfiles: franja de 20 cm de ancho por el centro del fuste, con todo el alto, sobre el DTM elegido en «Restar»; la banda roja marca la altura del corte. El eje X de los perfiles está estirado para que el fuste se vea (el factor va abajo a la derecha).</p>
+<p class="note" style="margin-top:10px">Todo con todos los puntos de cada nube, sin vóxel ni submuestreo, centrado en el fuste TLS (cruz punteada; círculo rojo: DAP del detector) en una ventana de ±1,2 m. Primera fila: corte de 1,2–1,4 m sobre el DTM de referencia del rodal. Filas de perfiles: franja de 20 cm de ancho por el centro del fuste, con todo el alto, sobre el DTM elegido en «Restar»; la banda roja marca la altura del corte. Los perfiles están a escala 1:1 en ambos ejes, con todo el alto (franja oscura: ventana de ±1,2 m).</p>
 </div>
 </div>
 </div>
@@ -714,13 +714,17 @@ function drawStatic(k, S) {
 }
 
 function drawStaticProfile(k, along, S) {
-  const cv = $((along === 'x' ? 'dsx' : 'dsy') + k), [g, w, h] = setup(cv, 1.3), R = FD.R, t = FD.t, c = (along === 'x' ? FD.xz : FD.yz)[k];
-  const {lo, hi} = fRange(), z0 = h - 8, sz = (h - 16) / (hi - lo + 1), sx = w / (2 * R);
-  const map = (u, z) => [(u + R) * sx, z0 - (z - lo) * sz];
+  // escala 1:1 con todo el alto: el panel crece en alto hasta Hmax y el ancho dibujado se ajusta a esa escala
+  const cv = $((along === 'x' ? 'dsx' : 'dsy') + k), R = FD.R, t = FD.t, c = (along === 'x' ? FD.xz : FD.yz)[k];
+  const {lo, hi} = fRange(), W0 = cv.clientWidth || 300, Hmax = Math.min(1100, Math.max(600, innerHeight * 0.9));
+  const s = Math.min(W0 / (2 * R), (Hmax - 16) / (hi - lo + 1)), [g, w, h] = setup(cv, Math.ceil((hi - lo + 1) * s + 16) / W0);
+  const sx = s, sz = s, ox = (w - 2 * R * s) / 2, z0 = h - 8;
+  const map = (u, z) => [ox + (u + R) * sx, z0 - (z - lo) * sz];
+  g.fillStyle = col.panel; g.fillRect(0, 0, w, h); g.fillStyle = col.bg2 || 'rgba(0,0,0,0.18)'; g.fillRect(ox, 0, 2 * R * s, h);
   g.strokeStyle = col.mute; g.fillStyle = col.mute; g.lineWidth = 1; g.font = '13px Literata, Georgia, serif';
-  for (let z = Math.ceil(lo / 5) * 5; z <= hi; z += 5) { const y = z0 - (z - lo) * sz; g.globalAlpha = z === 0 ? 0.6 : 0.25; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); g.globalAlpha = 1; g.fillText(fmt(z, 0) + ' m', 3, y - 3); }
+  for (let z = Math.ceil(lo / 5) * 5; z <= hi; z += 5) { const y = z0 - (z - lo) * sz; g.globalAlpha = z === 0 ? 0.6 : 0.25; g.beginPath(); g.moveTo(ox, y); g.lineTo(ox + 2 * R * s, y); g.stroke(); g.globalAlpha = 1; g.fillText(fmt(z, 0) + ' m', Math.max(2, ox - 38), y + 4); }
   // franja del corte transversal
-  g.fillStyle = col.DTM; g.globalAlpha = 0.12; const ya = z0 - (FS.est[1] - lo) * sz, yb = z0 - (FS.est[0] - lo) * sz; g.fillRect(0, ya, w, yb - ya); g.globalAlpha = 1;
+  g.fillStyle = col.DTM; g.globalAlpha = 0.12; const ya = z0 - (FS.est[1] - lo) * sz, yb = z0 - (FS.est[0] - lo) * sz; g.fillRect(ox, ya, 2 * R * s, yb - ya); g.globalAlpha = 1;
   const H = hg(c, nref), U = along === 'x' ? c.X : c.Y, u0 = along === 'x' ? t.x : t.y;
   let n = 0;
   if (S.vis[k]) {
@@ -748,8 +752,7 @@ function drawStaticProfile(k, along, S) {
     g.strokeStyle = cl; g.lineWidth = 2.2; g.stroke();
   }
   g.strokeStyle = col.mute; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); g.setLineDash([]);
-  scaleBar(g, sx, w - 80, 22);
-  g.fillStyle = col.mute; g.fillText(`X × ${fmt(sx / sz, 0)}`, w - 60, h - 14);
+  scaleBar(g, sx, ox + 2, 22);
   $((along === 'x' ? 'rsx' : 'rsy') + k).textContent = S.vis[k] ? `${n.toLocaleString('es-CL')} puntos, todos los de la franja` : 'Nube apagada';
 }
 
