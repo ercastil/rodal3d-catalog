@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SegmentAnyTree v2 en ruil por árbol</title>
+<meta name="claude:search" content="Visor de la segmentación de árboles de SegmentAnyTree v2 comparada con una referencia de 77 árboles. Se elige un árbol en una planta coloreada por IoU o en una barra ordenada, y se ven sus cortes horizontales y perfiles con los puntos que coinciden, los omitidos y los sobrantes. Es un visor científico de nubes de puntos LiDAR.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e6e8ec);--mute:light-dark(#5b616d,#9aa1ad);--rule:light-dark(#dfe2e7,#262b34);--panel:light-dark(#f4f6f8,#161a21);
+--c0:light-dark(#b9bec6,#4a505b);--c1:light-dark(#0b4f8a,#5fa4e6);--c2:light-dark(#e8741a,#ff9a45);--c3:light-dark(#b98d00,#e6c133);--c4:light-dark(#c2187a,#ff6fbd);--acc:light-dark(#c1121f,#ff5a63);
+--p1:light-dark(#e8741a,#ff9a45);--p2:light-dark(#2a9d8f,#4fd1c0);--p3:light-dark(#7a5c2e,#c9a26b);--p4:light-dark(#6b6f78,#a3a8b2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;font-weight:600;margin:0 0 10px}
+h2{font-size:22px;line-height:1.2;font-weight:600;margin:0}
+h3{font-size:16px;font-weight:600;margin:0 0 6px}
+p{margin:0}
+.lede{color:var(--mute);max-width:70ch}
+.figs{display:flex;flex-wrap:wrap;gap:8px 28px;margin:16px 0 0}
+.figs div{font-size:14px;color:var(--mute)}
+.figs b{display:block;font-size:28px;line-height:1.1;color:var(--ink);font-weight:600}
+.figs .hi b{color:var(--c1)}
+header.band{border-bottom:1px solid var(--rule)}
+#strip{display:flex;align-items:flex-end;gap:2px;height:96px;position:relative;margin-top:22px;border-bottom:1px solid var(--ink)}
+#strip button{flex:1 1 0;border:0;padding:0;margin:0;cursor:pointer;border-radius:1px 1px 0 0;min-height:3px}
+#strip button.sel{outline:2px solid var(--ink);outline-offset:1px}
+#strip button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#thr{position:absolute;left:0;right:0;bottom:50%;border-top:1px dashed var(--ink);pointer-events:none}
+#thr span{position:absolute;right:0;top:-20px;font-size:13px;color:var(--mute)}
+.cap{font-size:13px;color:var(--mute);margin-top:6px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:980px){main{grid-template-columns:minmax(0,330px) minmax(0,1fr)}}
+aside{display:flex;flex-direction:column;gap:18px}
+.grp{display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip i{font-style:normal;color:var(--mute)}
+.chip.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#map{width:100%;display:block;cursor:crosshair;border:1px solid var(--rule);border-radius:4px;background:var(--panel)}
+.scale{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.scale span{height:10px;flex:1;border-radius:2px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;border-bottom:1px solid var(--rule);padding-bottom:12px}
+.head .iou{font-size:40px;font-weight:600;line-height:1}
+.head .iou small{font-size:14px;color:var(--mute);font-weight:400;margin-left:4px}
+#status{flex-basis:100%;color:var(--mute)}
+#status b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.legend label{display:inline-flex;align-items:center;gap:8px;font-size:14px;min-height:40px;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;cursor:pointer;user-select:none}
+.legend input{margin:0;width:16px;height:16px;accent-color:var(--ink)}
+.legend em{font-style:normal;color:var(--mute)}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block}
+.sw.c0{background:var(--c0)}.sw.c1{background:var(--c1)}.sw.c2{background:var(--c2)}.sw.c3{background:var(--c3)}.sw.c4{background:var(--c4)}
+.sw.p1{background:var(--p1)}.sw.p2{background:var(--p2)}.sw.p3{background:var(--p3)}.sw.p4{background:var(--p4)}
+.views{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:700px){.views{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.view{display:flex;flex-direction:column;gap:8px}
+.view canvas{width:100%;display:block;background:var(--panel);border-radius:4px}
+#plan{aspect-ratio:1}
+#xz,#yz{aspect-ratio:3/4}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;color:var(--mute)}
+.ctl input[type=range]{flex:1 1 140px;accent-color:var(--ink);height:32px}
+.ctl output{color:var(--ink);font-variant-numeric:tabular-nums;min-width:5.5em}
+.ctl select{font:inherit;font-size:16px;min-height:40px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);padding:2px 8px}
+.profiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 24px;margin-top:20px;padding-top:16px;border-top:1px solid var(--rule)}
+.facts ul{margin:0;padding:0;list-style:none;font-size:14px}
+.facts li{padding:2px 0;border-bottom:1px solid var(--rule)}
+.facts li span{color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+#load{color:var(--mute)}
+footer.band{border-top:1px solid var(--rule)}
+#gate{position:fixed;inset:0;z-index:10;background:var(--bg);display:grid;place-items:center;padding:16px}
+#gate[hidden]{display:none}
+#gate form{width:min(380px,100%);display:grid;gap:12px}
+#gate input,#gate button{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--rule);background:transparent;color:var(--ink)}
+#gate button{background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+#gerr{min-height:1.5em;margin:0}
+.back{font-size:14px;color:var(--mute);margin:0 0 6px}.back a{color:inherit}
+</style>
+</head>
+<body>
+<div id="gate"><form id="gform" autocomplete="on">
+<h1 style="font-size:30px">SegmentAnyTree v2 en ruil</h1>
+<p>Acceso restringido al equipo del proyecto. Mismo usuario y contraseña que el comparador.</p>
+<label for="gu">Usuario</label><input id="gu" name="username" autocomplete="username" required>
+<label for="gp">Contraseña</label><input id="gp" name="password" type="password" autocomplete="current-password" required>
+<button type="submit" id="gb">Entrar</button>
+<p id="gerr" role="alert"></p>
+</form></div>
+<header class="band">
+<div class="wrap">
+<p class="back"><a href="../">RODAL3D</a> · <a href="../cortes/">Cortes</a></p>
+<h1>SegmentAnyTree v2 separa los 77 árboles de ruil</h1>
+<p class="lede">Cada árbol de la referencia (segmentada con treeiso y limpiada a mano) se compara con la instancia de SegmentAnyTree v2 (pesos v3, segmentanytreev2_forinstance_v3) que le corresponde. Corrida en una V100 de 16 GB, en dos mitades con 8 m de solape y atención SDPA en vez de flash-attention. Los cortes muestran qué puntos coinciden, cuáles quedaron en otra instancia y cuáles se sumaron de un vecino.</p>
+<div class="figs">
+<div class="hi"><b>1,00</b>F1 (IoU ≥ 0,5)</div>
+<div><b>1,00</b>precisión</div>
+<div><b>1,00</b>recall</div>
+<div><b>0,90</b>IoU medio de los aciertos</div>
+<div><b>77</b>instancias SATv2</div>
+</div>
+<div id="strip" role="group" aria-label="IoU de los 77 árboles, de mayor a menor"><div id="thr"><span>IoU 0,5</span></div></div>
+<div class="cap"><span>Los 77 árboles ordenados por IoU (alto de cada barra). Clic en una barra para verla.</span><span id="stripsel"></span></div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+<main>
+<aside>
+<div class="grp"><h3>Mejores</h3><div class="chips" id="g0"></div></div>
+<div class="grp"><h3>Intermedios</h3><div class="chips" id="g1"></div></div>
+<div class="grp"><h3>Peores</h3><div class="chips" id="g2"></div></div>
+<div class="grp">
+<h3>Planta del rodal</h3>
+<canvas id="map" aria-label="Planta del rodal: cada árbol de la referencia coloreado por su IoU; clic para elegir uno"></canvas>
+<div class="scale"><span>IoU 0</span><span style="background:linear-gradient(90deg,#c1121f,#f2b2a2 49%,#a9cbea 51%,#0b4f8a)"></span><span>1</span></div>
+<p class="note">Copa vista desde arriba, coloreada por el árbol de referencia con más puntos en cada celda de 20 cm. El árbol elegido va en negro.</p>
+</div>
+</aside>
+
+<div>
+<div class="head">
+<h2 id="ttl">Árbol</h2>
+<div class="iou" id="iou"></div>
+<p id="status"></p>
+</div>
+<div class="legend" id="legend">
+<label><input type="checkbox" id="v1" checked><span class="sw c1"></span>Coincide <em id="n1"></em></label>
+<label><input type="checkbox" id="v2" checked><span class="sw c2"></span>Omitido, en otra instancia <em id="n2"></em></label>
+<label><input type="checkbox" id="v3" checked><span class="sw c3"></span>Omitido, sin instancia <em id="n3"></em></label>
+<label><input type="checkbox" id="v4" checked><span class="sw c4"></span>Sobrante, de otro árbol <em id="n4"></em></label>
+<label><input type="checkbox" id="v0" checked><span class="sw c0"></span>Contexto</label>
+<label><input type="checkbox" id="vp"><span class="sw p1"></span><span class="sw p2"></span><span class="sw p3"></span>Omitidos por instancia</label>
+</div>
+<div id="pal" hidden><span class="sw c0"></span><span class="sw c1"></span><span class="sw c2"></span><span class="sw c3"></span><span class="sw c4"></span><span class="sw p1"></span><span class="sw p2"></span><span class="sw p3"></span><span class="sw p4"></span></div>
+<p id="load"></p>
+<div class="views">
+<div class="view">
+<h3>Corte horizontal</h3>
+<canvas id="plan"></canvas>
+<div class="ctl"><label for="h">Altura</label><input type="range" id="h" min="0" max="20" step="0.1" value="1.3"><output id="ho"></output></div>
+<div class="ctl">
+<button class="chip" data-h="1.3">1,3 m</button><button class="chip" data-f="0.5">50 %</button><button class="chip" data-f="0.85">85 %</button>
+<label for="t">Espesor</label><select id="t"><option value="0.1">10 cm</option><option value="0.3" selected>30 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option></select>
+</div>
+</div>
+<div class="view">
+<h3>Perfiles verticales por el fuste</h3>
+<div class="profiles">
+<div class="view"><canvas id="xz"></canvas><span class="note">Oeste – este</span></div>
+<div class="view"><canvas id="yz"></canvas><span class="note">Sur – norte</span></div>
+</div>
+<div class="ctl"><label for="w">Franja</label><input type="range" id="w" min="0" max="13" step="1" value="2"><output id="wo"></output></div>
+<p class="note">La franja es el ancho de nube que se proyecta en cada perfil; el último valor proyecta el árbol completo. La línea horizontal marca la altura del corte.</p>
+</div>
+</div>
+<div class="facts">
+<div><h3>Alturas</h3><ul id="fh"></ul></div>
+<div><h3>Adónde fueron los omitidos</h3><ul id="fp"></ul></div>
+<div><h3>De dónde vienen los sobrantes</h3><ul id="fs"></ul></div>
+</div>
+</div>
+</main>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap note">
+<p>Nube Clean de ruil (MLS, Z = altura sobre el suelo), 77 árboles de referencia; 3031 y 3032 excluidos por estar duplicados. Emparejamiento uno a uno (húngaro) por IoU de puntos, instancias de menos de 500 puntos descartadas. Los puntos del árbol se muestran submuestreados a 4 cm y el contexto a 10 cm; los conteos de la leyenda son de la nube completa. Alturas desde la base de cada árbol (percentil 0,5 de su Z).</p>
+</div>
+</footer>
+
+<script>
+{
+const DATA = 'https://pub-394184f1266c46d1b234a4b7f925fff2.r2.dev/satv2_v3';
+let KEY = null;
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const decr = (k, u) => crypto.subtle.decrypt({name: 'AES-GCM', iv: u.subarray(0, 12)}, k, u.subarray(12));
+const getJSON = async name => { const r = await fetch(`${DATA}/${name}.enc`); if (!r.ok) throw new Error(name + ' HTTP ' + r.status);
+  return JSON.parse(new TextDecoder().decode(await decr(KEY, new Uint8Array(await r.arrayBuffer())))); };
+async function deriveKey(user, pass) {
+  const kdf = await (await fetch(DATA + '/kdf.json', {cache: 'no-store'})).json();
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(user + ':' + pass), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: unb64(kdf.salt), iterations: kdf.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, true, ['decrypt']);
+  await decr(k, unb64(kdf.check)); return k;
+}
+let GROUPS = [[], [], []];
+const WIDTHS = [0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, Infinity];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (v, d = 0) => Number(v).toLocaleString('es-CL', {minimumFractionDigits: d, maximumFractionDigits: d});
+const cache = {};
+let OV = null, T = null, byId = {}, col = {};
+
+function iouRGB(v) {
+  const L = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
+  return v < 0.5 ? L([193, 18, 31], [242, 178, 162], v / 0.5) : L([169, 203, 234], [11, 79, 138], (v - 0.5) / 0.5);
+}
+const rgb = a => `rgb(${a.join(',')})`;
+
+function readColors() {
+  for (const k of ['c0', 'c1', 'c2', 'c3', 'c4', 'p1', 'p2', 'p3', 'p4']) col[k] = getComputedStyle(document.querySelector('#pal .sw.' + k)).backgroundColor;
+  col.ink = getComputedStyle(document.body).color;
+  col.mute = getComputedStyle($('status')).color;
+}
+
+function decode(j) {
+  const b = atob(j.pts), n = j.npts, u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  const dv = new DataView(u.buffer), X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n), C = new Uint8Array(n), P = new Uint8Array(n);
+  let e = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9];
+  for (let i = 0; i < n; i++) {
+    const o = i * 8;
+    X[i] = dv.getInt16(o, true) / 100; Y[i] = dv.getInt16(o + 2, true) / 100; Z[i] = dv.getInt16(o + 4, true) / 100;
+    C[i] = u[o + 6]; P[i] = u[o + 7];
+    if (C[i] > 0) { e[0] = Math.min(e[0], X[i]); e[1] = Math.max(e[1], X[i]); e[2] = Math.min(e[2], Y[i]); e[3] = Math.max(e[3], Y[i]); e[4] = Math.min(e[4], Z[i]); e[5] = Math.max(e[5], Z[i]); }
+  }
+  return Object.assign({}, j, {X, Y, Z, C, P, n, e});
+}
+
+function setup(cv) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return [g, w, h];
+}
+
+function state() {
+  return {h: +$('h').value, t: +$('t').value, w: WIDTHS[+$('w').value], vis: [0, 1, 2, 3, 4].map(k => $('v' + k).checked), parts: $('vp').checked};
+}
+
+function pts(g, A, B, keep, map, S) {
+  const order = [0, 1, 3, 2, 4];
+  for (const k of order) {
+    if (!S.vis[k]) continue;
+    const r = k === 0 ? 1.4 : 2;
+    g.globalAlpha = k === 0 ? 0.55 : 0.9;
+    if (k === 2 && S.parts) {
+      for (let p = 1; p <= 4; p++) {
+        g.fillStyle = col['p' + p];
+        for (let i = 0; i < T.n; i++) if (T.C[i] === 2 && T.P[i] === p && keep(i)) { const [x, y] = map(A[i], B[i]); g.fillRect(x - r / 2, y - r / 2, r, r); }
+      }
+      continue;
+    }
+    g.fillStyle = col['c' + k];
+    for (let i = 0; i < T.n; i++) if (T.C[i] === k && keep(i)) { const [x, y] = map(A[i], B[i]); g.fillRect(x - r / 2, y - r / 2, r, r); }
+  }
+  g.globalAlpha = 1;
+}
+
+function scaleBar(g, s, x, y) {
+  const m = s * 5 > 120 ? 1 : 5;
+  g.strokeStyle = col.ink; g.fillStyle = col.ink; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x + m * s, y); g.stroke();
+  g.font = '13px Literata, Georgia, serif'; g.fillText(m + ' m', x, y - 6);
+}
+
+function drawPlan(S) {
+  const [g, w, h] = setup($('plan')), e = T.e;
+  const cx = (e[0] + e[1]) / 2, cy = (e[2] + e[3]) / 2;
+  const s = Math.min(w / (e[1] - e[0] + 1), h / (e[3] - e[2] + 1)) * 0.94;
+  const map = (a, b) => [w / 2 + (a - cx) * s, h / 2 - (b - cy) * s];
+  const lo = S.h - S.t / 2, hi = S.h + S.t / 2;
+  pts(g, T.X, T.Y, i => T.Z[i] >= lo && T.Z[i] <= hi, map, S);
+  if (isFinite(S.w)) {
+    g.strokeStyle = col.mute; g.setLineDash([4, 4]); g.lineWidth = 1;
+    for (const d of [-S.w / 2, S.w / 2]) {
+      let [x1, y1] = map(-1e3, d), [x2, y2] = map(1e3, d); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      [x1, y1] = map(d, -1e3); [x2, y2] = map(d, 1e3); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    }
+    g.setLineDash([]);
+  }
+  const [fx, fy] = map(0, 0);
+  g.strokeStyle = col.ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(fx - 7, fy); g.lineTo(fx + 7, fy); g.moveTo(fx, fy - 7); g.lineTo(fx, fy + 7); g.stroke();
+  scaleBar(g, s, 14, h - 14);
+}
+
+function drawProfile(id, ax, S) {
+  const [g, w, h] = setup($(id)), e = T.e;
+  const A = ax === 'x' ? T.X : T.Y, O = ax === 'x' ? T.Y : T.X;
+  const spanA = Math.max(e[1] - e[0], e[3] - e[2]) + 1, spanZ = e[5] - Math.min(0, e[4]) + 1.5;
+  const s = Math.min(w / spanA, (h - 28) / spanZ);
+  const ca = ax === 'x' ? (e[0] + e[1]) / 2 : (e[2] + e[3]) / 2;
+  const z0 = h - 20 + Math.min(0, e[4]) * s;
+  const map = (a, z) => [w / 2 + (a - ca) * s, z0 - z * s];
+  g.strokeStyle = col.mute; g.fillStyle = col.mute; g.lineWidth = 1; g.font = '13px Literata, Georgia, serif';
+  for (let z = 0; z <= e[5] + 0.01; z += 5) {
+    const y = z0 - z * s; g.globalAlpha = z === 0 ? 0.9 : 0.25;
+    g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+    g.globalAlpha = 1; if (z > 0) g.fillText(z + ' m', 4, y - 4);
+  }
+  const half = S.w / 2;
+  pts(g, A, T.Z, i => Math.abs(O[i]) <= half, map, S);
+  const yh = z0 - S.h * s;
+  g.fillStyle = col.ink; g.globalAlpha = 0.12; g.fillRect(0, yh - S.t * s / 2, w, Math.max(1, S.t * s)); g.globalAlpha = 1;
+  g.strokeStyle = col.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(0, yh); g.lineTo(w, yh); g.stroke();
+}
+
+let raf = 0;
+function draw() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    const S = state();
+    $('ho').textContent = fmt(S.h, 1) + ' m';
+    $('wo').textContent = isFinite(S.w) ? fmt(S.w, 1).replace(',0', '') + ' m' : 'todo';
+    if (!T) return;
+    drawPlan(S); drawProfile('xz', 'x', S); drawProfile('yz', 'y', S);
+  });
+}
+
+function drawMap() {
+  if (!OV) return;
+  const cv = $('map'), w = cv.clientWidth, hh = Math.round(w * OV.h / OV.w);
+  cv.style.height = hh + 'px';
+  const [g] = setup(cv);
+  const img = document.createElement('canvas'); img.width = OV.w; img.height = OV.h;
+  const ig = img.getContext('2d'), d = ig.createImageData(OV.w, OV.h);
+  const sel = T ? OV.ids.indexOf(T.id) + 1 : -1;
+  const ink = col.ink.match(/\d+/g).map(Number);
+  for (let j = 0; j < OV.h; j++) for (let i = 0; i < OV.w; i++) {
+    const k = OV.cells[j * OV.w + i]; if (!k) continue;
+    const c = k === sel ? ink : OV.rgb[k - 1], o = ((OV.h - 1 - j) * OV.w + i) * 4;
+    d.data[o] = c[0]; d.data[o + 1] = c[1]; d.data[o + 2] = c[2]; d.data[o + 3] = 255;
+  }
+  ig.putImageData(d, 0, 0);
+  g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, w, hh);
+  const s = w / (OV.w * OV.cell);
+  g.font = '13px Literata, Georgia, serif'; g.textAlign = 'center';
+  const tag = new Set(GROUPS.flat());
+  for (const a of OV.arboles) {
+    const x = (a.x - OV.x0) * s, y = hh - (a.y - OV.y0) * s;
+    g.fillStyle = col.ink; g.beginPath(); g.arc(x, y, a.id === T?.id ? 4 : 2, 0, 7); g.fill();
+    if (tag.has(a.id) || a.id === T?.id) { g.fillStyle = col.ink; g.fillText(a.id, x, y - 7); }
+  }
+  g.textAlign = 'start';
+  scaleBar(g, s, 10, hh - 10);
+}
+
+function facts(t) {
+  $('ttl').textContent = 'Árbol ' + t.id;
+  $('iou').innerHTML = fmt(t.iou, 3) + '<small>IoU</small>';
+  $('iou').style.color = rgb(iouRGB(t.iou));
+  const pc = v => fmt(100 * v / t.n_ref) + ' %';
+  const nParts = t.partes.length + (t.inst > 0 ? 1 : 0);
+  let st;
+  if (t.detectado) st = `<b>Detectado.</b> Emparejado con la instancia SATv2 ${esc(t.inst)}, que contiene el ${pc(t.n.coincide)} de sus puntos.`;
+  else if (t.inst <= 0) st = '<b>No detectado.</b> Ninguna instancia de SATv2 cubre este árbol.';
+  else if (t.n.sin_instancia > 0.5 * t.n_ref) st = `<b>No detectado.</b> SATv2 dejó el ${pc(t.n.sin_instancia)} de sus puntos fuera de toda instancia (o en fragmentos de menos de 500 puntos). En magenta, la instancia que más lo toca (SATv2 ${esc(t.inst)}${t.inst_de ? ', del árbol ' + esc(t.inst_de) : ''}), que comparte solo el ${pc(t.n.coincide)}.`;
+  else if (t.inst_de && t.n.coincide > 0.5 * t.n_ref) st = `<b>No detectado: absorbido.</b> El ${pc(t.n.coincide)} de sus puntos está en la instancia SATv2 ${esc(t.inst)}, que quedó emparejada con el árbol vecino ${esc(t.inst_de)}.`;
+  else st = `<b>No detectado: partido.</b> Sus puntos quedaron repartidos en ${nParts} instancias; la que más tiene (SATv2 ${esc(t.inst)}${t.inst_de ? ', emparejada con ' + esc(t.inst_de) : ''}) se lleva el ${pc(t.n.coincide)}. Active “Omitidos por instancia” para ver las partes.`;
+  $('status').innerHTML = st;
+  $('n1').textContent = fmt(t.n.coincide); $('n2').textContent = fmt(t.n.omitido); $('n3').textContent = fmt(t.n.sin_instancia); $('n4').textContent = fmt(t.n.sobrante);
+  $('fh').innerHTML = `<li><span>Referencia</span> ${fmt(t.altura, 1)} m</li><li><span>Instancia SATv2</span> ${t.altura_inst == null ? '—' : fmt(t.altura_inst, 1) + ' m'}</li><li><span>Puntos referencia</span> ${fmt(t.n_ref)}</li><li><span>Puntos instancia</span> ${fmt(t.n_inst)}</li>`;
+  $('fp').innerHTML = t.partes.length ? t.partes.map((p, i) => `<li><span class="sw p${i + 1}"></span> SATv2 ${esc(p.inst)} · ${fmt(p.n)} pts <span>${p['dueño'] ? '(de ' + esc(p['dueño']) + ')' : '(sin pareja)'}</span></li>`).join('') + (t.n.sin_instancia ? `<li><span class="sw c3"></span> sin instancia · ${fmt(t.n.sin_instancia)} pts</li>` : '') : '<li><span>Ninguno</span></li>';
+  $('fs').innerHTML = t.fuentes.length ? t.fuentes.map(f => `<li>${f.arbol ? 'árbol ' + esc(f.arbol) : 'sin árbol'} · ${fmt(f.n)} pts</li>`).join('') : '<li><span>Ninguno</span></li>';
+  for (const b of document.querySelectorAll('[data-id]')) b.classList.toggle('sel', +b.dataset.id === t.id);
+  $('stripsel').textContent = `Elegido: ${t.id}, IoU ${fmt(t.iou, 3)}, puesto ${OV.rank[t.id]} de ${OV.arboles.length}`;
+}
+
+let want = null;
+async function select(id) {
+  if (!byId[id]) return;
+  want = id;
+  facts(byId[id]);
+  try { if (location.hash !== '#t' + id) location.hash = 't' + id; } catch (err) {}
+  $('load').textContent = 'Cargando puntos…';
+  try {
+    if (!cache[id]) {
+      cache[id] = decode(await getJSON(`t${id}.json`));
+    }
+  } catch (err) { $('load').textContent = `No se pudieron cargar los puntos del árbol ${id} (${err.message}).`; return; }
+  if (want !== id) return;
+  T = cache[id];
+  $('load').textContent = '';
+  $('h').max = Math.ceil(T.e[5] + 0.5);
+  if (+$('h').value > +$('h').max) $('h').value = 1.3;
+  draw(); drawMap();
+}
+
+async function start() {
+  readColors();
+  OV = await getJSON('overview.json');
+  const b = atob(OV.grid); OV.cells = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) OV.cells[i] = b.charCodeAt(i);
+  for (const a of OV.arboles) byId[a.id] = a;
+  OV.rgb = OV.ids.map(id => iouRGB(byId[id].iou));
+  const sorted = [...OV.arboles].sort((a, b) => b.iou - a.iou);
+  OV.rank = {}; sorted.forEach((a, i) => OV.rank[a.id] = i + 1);
+  { const n = sorted.length, m = Math.floor(n / 2); GROUPS = [sorted.slice(0, 3), sorted.slice(m - 2, m + 2), sorted.slice(-5)].map(g => g.map(a => a.id)); }
+  $('strip').insertAdjacentHTML('beforeend', sorted.map(a => `<button data-id="${a.id}" style="height:${Math.max(a.iou * 100, 3)}%;background:${rgb(iouRGB(a.iou))}" aria-label="Árbol ${a.id}, IoU ${fmt(a.iou, 3)}" title="${a.id} · IoU ${fmt(a.iou, 3)}"></button>`).join(''));
+  GROUPS.forEach((gr, k) => $('g' + k).innerHTML = gr.map(id => `<button class="chip" data-id="${id}">${id} <i>${fmt(byId[id].iou, 2)}</i></button>`).join(''));
+  document.addEventListener('click', ev => { const b = ev.target.closest('[data-id]'); if (b) select(+b.dataset.id); });
+  for (const b of document.querySelectorAll('[data-h],[data-f]')) b.addEventListener('click', () => {
+    if (!T) return;
+    $('h').value = b.dataset.h ? b.dataset.h : (T.e[5] * b.dataset.f).toFixed(1); draw();
+  });
+  for (const id of ['h', 't', 'w', 'v0', 'v1', 'v2', 'v3', 'v4', 'vp']) $(id).addEventListener('input', draw);
+  $('map').addEventListener('click', ev => {
+    const cv = $('map'), rc = cv.getBoundingClientRect();
+    const mx = (ev.clientX - rc.left) / rc.width * OV.w * OV.cell + OV.x0, my = (1 - (ev.clientY - rc.top) / rc.height) * OV.h * OV.cell + OV.y0;
+    const i = Math.floor((mx - OV.x0) / OV.cell), j = Math.floor((my - OV.y0) / OV.cell);
+    const k = i >= 0 && j >= 0 && i < OV.w && j < OV.h ? OV.cells[j * OV.w + i] : 0;
+    let id = k ? OV.ids[k - 1] : null;
+    if (!id) { let best = 1e9; for (const a of OV.arboles) { const d = (a.x - mx) ** 2 + (a.y - my) ** 2; if (d < best) { best = d; id = a.id; } } }
+    select(id);
+  });
+  const ro = new ResizeObserver(() => { draw(); drawMap(); }); ro.observe($('plan')); ro.observe($('map'));
+  const re = () => { readColors(); draw(); drawMap(); };
+  new MutationObserver(re).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', re);
+  window.addEventListener('hashchange', () => { const id = +location.hash.slice(2); if (byId[id] && id !== want) select(id); });
+  const h = +location.hash.slice(2);
+  select(byId[h] ? h : GROUPS[0][0]);
+}
+
+const report = m => { $('load').textContent = 'Error en la página: ' + m; };
+window.addEventListener('error', e => { if (!/ResizeObserver loop/.test(e.message)) report(e.message); });
+window.addEventListener('unhandledrejection', e => report(e.reason && e.reason.message || e.reason));
+function go() { document.getElementById('gate').hidden = true; start().catch(err => report('no se pudo cargar la planta del rodal (' + err.message + ')')); }
+document.getElementById('gform').addEventListener('submit', async e => {
+  e.preventDefault(); const gb = document.getElementById('gb'), ge = document.getElementById('gerr'); gb.disabled = true; ge.textContent = 'Verificando…';
+  try {
+    KEY = await deriveKey(document.getElementById('gu').value.trim(), document.getElementById('gp').value);
+    try { sessionStorage.setItem('cmpk', btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw', KEY))))); } catch (_) {}
+    ge.textContent = ''; go();
+  } catch (_) { ge.textContent = 'Usuario o contraseña incorrectos.'; } finally { gb.disabled = false; }
+});
+(async () => { try { const s = sessionStorage.getItem('cmpk'); if (s) { KEY = await crypto.subtle.importKey('raw', unb64(s), 'AES-GCM', false, ['decrypt']); go(); } } catch (_) {} })();
+}
+</script>
+</body>
+</html>
