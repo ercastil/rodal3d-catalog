@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e6e8ec);--mute:light-dark(#5b616d,#9aa1ad);--rule:light-dark(#dfe2e7,#262b34);--panel:light-dark(#f4f6f8,#161a21);
---tls:light-dark(#0b4f8a,#5fa4e6);--mls:light-dark(#e8741a,#ff9a45);--uls:light-dark(#c2187a,#ff6fbd);--gnd:light-dark(#10131a,#f4f4f4);--dtm:light-dark(#d00000,#ff4d4d);--dtu:light-dark(#008a3e,#3ddc84);--dtmm:light-dark(#6a00d4,#c08bff);--acc:light-dark(#c1121f,#ff5a63)}
+--tls:light-dark(#0b4f8a,#5fa4e6);--mls:light-dark(#e8741a,#ff9a45);--uls:light-dark(#c2187a,#ff6fbd);--gnd:light-dark(#10131a,#f4f4f4);--dtm:light-dark(#d00000,#ff4d4d);--dtu:light-dark(#008a3e,#3ddc84);--dtmm:light-dark(#6a00d4,#c08bff);--dtr:light-dark(#007c91,#22e3ff);--acc:light-dark(#c1121f,#ff5a63)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -37,7 +37,7 @@ header.band{border-bottom:1px solid var(--rule)}
 .sw{width:12px;height:12px;border-radius:50%;display:inline-block}
 .ln{width:22px;height:3px;display:inline-block;border-radius:2px}
 .sw.tls{background:var(--tls)}.sw.mls{background:var(--mls)}.sw.uls{background:var(--uls)}.sw.gnd{background:var(--gnd)}
-.ln.dtm{background:var(--dtm)}.ln.dtmm{background:linear-gradient(90deg,var(--dtmm) 0 10px,transparent 10px 12px,var(--dtmm) 12px 15px,transparent 15px 17px,var(--dtmm) 17px 20px,transparent 20px)}.ln.dtu{background:linear-gradient(90deg,var(--dtu) 0 10px,transparent 10px 12px,var(--dtu) 12px 15px,transparent 15px 17px,var(--dtu) 17px 20px,transparent 20px)}
+.ln.dtm{background:var(--dtm)}.ln.dtr{background:linear-gradient(90deg,var(--dtr) 0 10px,transparent 10px 12px,var(--dtr) 12px 15px,transparent 15px 17px,var(--dtr) 17px 20px,transparent 20px)}.ln.dtmm{background:linear-gradient(90deg,var(--dtmm) 0 10px,transparent 10px 12px,var(--dtmm) 12px 15px,transparent 15px 17px,var(--dtmm) 17px 20px,transparent 20px)}.ln.dtu{background:linear-gradient(90deg,var(--dtu) 0 10px,transparent 10px 12px,var(--dtu) 12px 15px,transparent 15px 17px,var(--dtu) 17px 20px,transparent 20px)}
 #load{color:var(--mute);min-height:1.5em}
 .row{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
 @media(min-width:1100px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -108,7 +108,7 @@ footer.band{border-top:1px solid var(--rule)}
 
 <section class="band">
 <div class="wrap">
-<div id="pal" hidden><span class="sw tls"></span><span class="sw mls"></span><span class="sw uls"></span><span class="sw gnd"></span><span class="sw dtm" style="background:var(--dtm)"></span><span class="sw dtu" style="background:var(--dtu)"></span><span class="sw dtmm" style="background:var(--dtmm)"></span></div>
+<div id="pal" hidden><span class="sw tls"></span><span class="sw mls"></span><span class="sw uls"></span><span class="sw gnd"></span><span class="sw dtm" style="background:var(--dtm)"></span><span class="sw dtu" style="background:var(--dtu)"></span><span class="sw dtmm" style="background:var(--dtmm)"></span><span class="sw dtr" style="background:var(--dtr)"></span></div>
 <p class="sum" id="sum"></p>
 <p id="load"></p>
 <div class="hhead"><h2>Hasta dónde llega cada sensor</h2>
@@ -152,7 +152,7 @@ footer.band{border-top:1px solid var(--rule)}
 </div>
 
 <div class="nhead"><h2>Terreno: altura de cada nube sobre el DTM</h2>
-<div class="ctl"><span>Restar</span><button class="chip" id="nULS" type="button">DTM ULS</button><button class="chip" id="nTLS" type="button">DTM TLS</button><button class="chip" id="nMLS" type="button">DTM MLS</button></div></div>
+<div class="ctl"><span>Restar</span><button class="chip" id="nULS" type="button">DTM ULS</button><button class="chip" id="nTLS" type="button">DTM TLS</button><button class="chip" id="nMLS" type="button">DTM MLS</button><button class="chip" id="nREF" type="button">DTM combinado</button></div></div>
 <p class="note">Cada punto menos el DTM elegido en su celda de 0,5 m, calculado en esta página con las mismas nubes de arriba. DTM ULS y MLS: línea continua donde hay suelo medido, punteada donde se rellenó. El DTM restado queda plano en 0; el otro aparece como su diferencia. Puntos bajo 0 indican un DTM que no baja hasta el suelo. Las posiciones de los perfiles son las mismas de la fila de arriba.</p>
 <div class="legend" data-leg></div>
 <div class="row">
@@ -217,7 +217,7 @@ footer.band{border-top:1px solid var(--rule)}
 
 <footer class="band">
 <div class="wrap note">
-<p>TLS: nube L2A del rodal. MLS: nube registrada al TLS (experimento: escenario full_under). ULS: nube co-registrada al TLS (v2; rauli_01 y nativo_02 con nivelado solo en pendiente &lt; 15°). Caja del polígono de recorte + 5 m; cada nube voxelizada a 12 cm y limitada a 420 mil puntos. DTM ULS: mediana del suelo ULS (clase 2) en celdas de 0,5 m, sin celdas aisladas que se apartan más de 2 m de su entorno de 3,5 m, y los huecos rellenados por interpolación lineal entre las celdas medidas (TIN). DTM MLS: suelo clasificado con CSF (mismos parámetros que el DTM TLS del pipeline) sobre el punto más bajo por celda de 5 cm, luego la misma grilla, rellenado solo dentro de lo que cubre el MLS. La fila normalizada resta el DTM por celda, sin interpolar dentro de la celda, así que puede diferir en centímetros de los productos normalizados con PDAL. El resumen bajo los rodales compara ambos DTM dentro del polígono. El contorno negro es el polígono de recorte. La cobertura usa las nubes completas sin recortar, en celdas de al menos 25 cm.</p>
+<p>TLS: nube L2A del rodal. MLS: nube registrada al TLS (experimento: escenario full_under). ULS: nube co-registrada al TLS (v2; rauli_01 y nativo_02 con nivelado solo en pendiente &lt; 15°). Caja del polígono de recorte + 5 m; cada nube voxelizada a 12 cm y limitada a 420 mil puntos. DTM ULS: mediana del suelo ULS (clase 2) en celdas de 0,5 m, sin celdas aisladas que se apartan más de 2 m de su entorno de 3,5 m, y los huecos rellenados por interpolación lineal entre las celdas medidas (TIN). DTM combinado: TLS donde coincide con el ULS (±0,5 m), ULS donde el TLS no baja a las quebradas o no tiene dato, transición de ~2 m, y TLS marcado como dudoso donde el ULS queda más de 0,5 m arriba. DTM MLS: suelo clasificado con CSF (mismos parámetros que el DTM TLS del pipeline) sobre el punto más bajo por celda de 5 cm, luego la misma grilla, rellenado solo dentro de lo que cubre el MLS. La fila normalizada resta el DTM por celda, sin interpolar dentro de la celda, así que puede diferir en centímetros de los productos normalizados con PDAL. El resumen bajo los rodales compara ambos DTM dentro del polígono. El contorno negro es el polígono de recorte. La cobertura usa las nubes completas sin recortar, en celdas de al menos 25 cm.</p>
 </div>
 </footer>
 
@@ -255,14 +255,14 @@ let IDX = [], D = null, want = null, nref = 'TLS', col = {};
 
 // las dos filas comparten el código de dibujo; norm = null es Z absoluta, si no el DTM restado
 const LEG = [['TLS', 'sw tls', 'TLS'], ['MLS', 'sw mls', 'MLS'], ['ULS', 'sw uls', 'ULS'], ['GND', 'sw gnd', 'Suelo ULS (clase 2)'],
-  ['DTM', 'ln dtm', 'DTM TLS'], ['DTU', 'ln dtu', 'DTM ULS'], ['DTMM', 'ln dtmm', 'DTM MLS']];
+  ['DTM', 'ln dtm', 'DTM TLS'], ['DTU', 'ln dtu', 'DTM ULS'], ['DTMM', 'ln dtmm', 'DTM MLS'], ['DTR', 'ln dtr', 'DTM combinado']];
 const chk = k => { const e = document.querySelector(`[data-leg] input[data-k="${k}"]`); return e ? e.checked : true; };
 const V1 = {cp: 'cp', cx: 'cx', cy: 'cy', hx: 'h', hy: 'h2', xs: 'x', ys: 'y', rp: 'rp', rx: 'rx', ry: 'ry'};
 const V2 = {cp: 'cpn', cx: 'cxn', cy: 'cyn', hx: 'hn', hy: 'hn2', xs: 'x2', ys: 'y2', rp: 'rpn', rx: 'rxn', ry: 'ryn'};
 
 function readColors() {
   const g = s => getComputedStyle(document.querySelector('#pal ' + s)).backgroundColor;
-  col = {TLS: g('.tls'), MLS: g('.mls'), ULS: g('.uls'), GND: g('.gnd'), DTM: g('.dtm'), DTU: g('.dtu'), DTMM: g('.dtmm')};
+  col = {TLS: g('.tls'), MLS: g('.mls'), ULS: g('.uls'), GND: g('.gnd'), DTM: g('.dtm'), DTU: g('.dtu'), DTMM: g('.dtmm'), DTR: g('.dtr')};
   col.ink = getComputedStyle(document.body).color;
   col.panel = getComputedStyle($('cp')).backgroundColor;
   col.mute = getComputedStyle($('load')).color;
@@ -322,7 +322,7 @@ function setup(cv, aspect) {
 
 function state() {
   return {h: +$('h').value, hn: +$('hn').value, t: +$('t').value, y: +$('y').value, x: +$('x').value, w: +$('w').value, ps: +$('ps').value,
-          vis: {TLS: chk('TLS'), MLS: chk('MLS'), ULS: chk('ULS')}, gnd: chk('GND'), dtm: chk('DTM'), dtu: chk('DTU'), dtmm: chk('DTMM')};
+          vis: {TLS: chk('TLS'), MLS: chk('MLS'), ULS: chk('ULS')}, gnd: chk('GND'), dtm: chk('DTM'), dtu: chk('DTU'), dtmm: chk('DTMM'), dtr: chk('DTR')};
 }
 
 function drawPts(g, S, keep, map, C = D.c) {
@@ -418,6 +418,7 @@ function drawProfile(V, norm, along, S) {
   if (S.dtm) dtmLine(g, 'TLS', norm, col.DTM, along, pos, map);
   if (S.dtu) dtmLine(g, 'ULS', norm, col.DTU, along, pos, map);
   if (S.dtmm) dtmLine(g, 'MLS', norm, col.DTMM, along, pos, map);
+  if (S.dtr) dtmLine(g, 'REF', norm, col.DTR, along, pos, map);
   // altura del corte horizontal
   g.strokeStyle = col.ink; g.lineWidth = 1; g.globalAlpha = 0.6;
   const yh = z0 - (hh - lo) * s; g.beginPath(); g.moveTo(0, yh); g.lineTo(w, yh); g.stroke();
@@ -454,7 +455,7 @@ function readNorm(norm, keep, S) {
     for (let i = 0; i < c.n; i++) if (keep(c, i) && isFinite(H[i])) { n++; if (H[i] < -0.5) b++; }
     if (n) parts.push(`${k} ${pct(b / n)}`);
   }
-  return parts.length ? `Puntos a más de 0,5 m bajo el DTM ${norm} en la franja: ${parts.join(' · ')}.` : '';
+  return parts.length ? `Puntos a más de 0,5 m bajo el DTM ${norm === 'REF' ? 'combinado' : norm} en la franja: ${parts.join(' · ')}.` : '';
 }
 
 /* ---------- cobertura ---------- */
@@ -669,7 +670,7 @@ function drawStemProfile(k, along, S) {
     g.globalAlpha = 1;
   }
   // DTM en la franja, menos el DTM restado
-  for (const [nm, on, cl] of [['TLS', S.dtm, col.DTM], ['ULS', S.dtu, col.DTU], ['MLS', S.dtmm, col.DTMM]]) {
+  for (const [nm, on, cl] of [['TLS', S.dtm, col.DTM], ['ULS', S.dtu, col.DTU], ['MLS', S.dtmm, col.DTMM], ['REF', S.dtr, col.DTR]]) {
     if (!on || !D.dtm[nm]) continue;
     g.beginPath(); let st = false;
     for (let u = -R; u <= R + 1e-6; u += 0.1) {
@@ -740,7 +741,7 @@ function drawStaticProfile(k, along, S) {
     }
     g.globalAlpha = 1;
   }
-  for (const [nm, on, cl] of [['TLS', S.dtm, col.DTM], ['ULS', S.dtu, col.DTU], ['MLS', S.dtmm, col.DTMM]]) {
+  for (const [nm, on, cl] of [['TLS', S.dtm, col.DTM], ['ULS', S.dtu, col.DTU], ['MLS', S.dtmm, col.DTMM], ['REF', S.dtr, col.DTR]]) {
     if (!on || !D.dtm[nm]) continue;
     g.beginPath(); let st = false;
     for (let u = -R; u <= R + 1e-6; u += 0.1) {
@@ -793,14 +794,14 @@ function draw() {
     const S = state();
     const ht = D ? fmt(D.o[2] + S.h, 1) + ' m' : '';
     for (const o of $$('output.ho')) o.textContent = ht;
-    for (const o of $$('output.hno')) o.textContent = fmt(S.hn, 1) + ' m sobre el DTM ' + nref;
+    for (const o of $$('output.hno')) o.textContent = fmt(S.hn, 1) + ' m sobre el DTM ' + (nref === 'REF' ? 'combinado' : nref);
     for (const o of $$('output.yo')) o.textContent = D ? `N ${fmt(D.o[1] + S.y, 1)}` : '';
     for (const o of $$('output.xo')) o.textContent = D ? `E ${fmt(D.o[0] + S.x, 1)}` : '';
     if (!D) return;
     drawHeat(S);
     drawPlan(V1, null, S); drawProfile(V1, null, 'x', S); drawProfile(V1, null, 'y', S);
     drawPlan(V2, nref, S); drawProfile(V2, nref, 'x', S); drawProfile(V2, nref, 'y', S);
-    $('fho').textContent = fmt(+$('fh').value, 2) + ' m sobre el DTM ' + nref;
+    $('fho').textContent = fmt(+$('fh').value, 2) + ' m sobre el DTM ' + (nref === 'REF' ? 'combinado' : nref);
     if (FS && FS.id === D.id) drawFPlan(S);
     drawStem(S);
   });
@@ -808,8 +809,8 @@ function draw() {
 
 function setNorm(m) {
   if (!D.dtm[m]) m = 'TLS';
-  nref = m; for (const k of ['ULS', 'TLS', 'MLS']) $('n' + k).classList.toggle('sel', m === k);
-  $('nMLS').disabled = !D.dtm.MLS;
+  nref = m; for (const k of ['ULS', 'TLS', 'MLS', 'REF']) $('n' + k).classList.toggle('sel', m === k);
+  $('nMLS').disabled = !D.dtm.MLS; $('nREF').disabled = !D.dtm.REF;
   draw();
 }
 
@@ -822,6 +823,7 @@ function summary() {
   $('sum').innerHTML = `<b>${D.id}</b>: polígono ${fmt(r.area_m2, 0)} m². Suelo ULS medido en ${pct(r.uls_medido)} del polígono, el resto rellenado. ` +
     `DTM TLS − DTM ULS: mediana ${fmt(r.dif_mediana, 2)} m, NMAD ${fmt(r.dif_nmad, 2)} m; el TLS queda más de 1 m sobre el ULS en ${pct(r.tls_sobre_1m)} y más de 1 m bajo en ${pct(r.tls_bajo_1m)}. ` +
     (r.mls_medido != null ? `DTM MLS (suelo por CSF, solo donde el MLS ve): medido en ${pct(r.mls_medido)} del polígono, cubre ${pct(r.mls_valido)}; DTM MLS − DTM ULS mediana ${fmt(r.mls_uls_mediana, 2)} m, NMAD ${fmt(r.mls_uls_nmad, 2)} m, más de 1 m sobre el ULS en ${pct(r.mls_sobre_1m)}. ` : '') +
+    (r.ref_frac_tls != null ? `DTM combinado: TLS ${pct(r.ref_frac_tls)}, ULS ${pct(r.ref_frac_uls)}, transición ${pct(r.ref_frac_transicion)}, dudosa ${pct(r.ref_frac_dudosa)} del polígono (línea continua donde viene del TLS, punteada donde viene del ULS). ` : '') +
     `Referencia: <b>DTM ${e.ref || 'TLS'}</b>.`;
 }
 
@@ -838,6 +840,7 @@ async function select(id) {
   loadHeat(id).then(h => { if (want !== id) return; HT = h; for (const k of KEYS) { const f = h.fuentes[k]; $('hc' + k).textContent = f ? `${f.tipo}, ${fmt(f.puntos / 1e6, 1)} M pts` : 'sin nube'; } fitPol(); draw(); }).catch(err => { if (want === id) $('load').textContent = `No se pudo cargar la cobertura de ${id} (${err.message}).`; });
   for (const k of KEYS) for (const e of $$('em.n' + k)) e.textContent = D.c[k].n.toLocaleString('es-CL') + ' pts';
   for (const e of $$('label.lDTMM')) e.hidden = !D.dtm.MLS;
+  for (const e of $$('label.lDTR')) e.hidden = !D.dtm.REF;
   summary();
   showFustes(id);
   if (D.zg == null) {
@@ -861,7 +864,7 @@ async function start() {
   $('stands').innerHTML = IDX.map(s => `<button class="stand" type="button" data-id="${s.id}"><b>${s.id}</b><span>DTM TLS &gt; 1 m sobre el ULS en ${pct(s.tls_sobre_1m)} del polígono</span>${s.ref === 'ULS' ? '<i>referencia: DTM ULS</i>' : ''}</button>`).join('');
   for (const b of $$('.stand')) b.addEventListener('click', () => select(b.dataset.id));
   // la leyenda va dos veces (sobre cada hilera de cortes); las casillas con la misma clave se mueven juntas
-  const legHTML = LEG.map(([k, sw, txt]) => `<label${k === 'DTMM' ? ' class="lDTMM"' : ''}><input type="checkbox" data-k="${k}" checked><span class="${sw}"></span>${txt}${KEYS.includes(k) ? ` <em class="n${k}"></em>` : ''}</label>`).join('');
+  const legHTML = LEG.map(([k, sw, txt]) => `<label${k === 'DTMM' ? ' class="lDTMM"' : k === 'DTR' ? ' class="lDTR"' : ''}><input type="checkbox" data-k="${k}" checked><span class="${sw}"></span>${txt}${KEYS.includes(k) ? ` <em class="n${k}"></em>` : ''}</label>`).join('');
   for (const el of $$('[data-leg]')) el.innerHTML = legHTML;
   for (const cb of $$('[data-leg] input')) cb.addEventListener('input', () => { for (const o of $$(`[data-leg] input[data-k="${cb.dataset.k}"]`)) o.checked = cb.checked; draw(); });
   for (const id of ['t', 'w', 'ps']) $(id).addEventListener('input', draw);
@@ -869,7 +872,7 @@ async function start() {
   // controles enlazados: posiciones X/Y en ambas plantas, altura en ambos perfiles de cada fila
   const link = (ids) => { for (const id of ids) $(id).addEventListener('input', () => { for (const o of ids) if (o !== id) $(o).value = $(id).value; draw(); }); };
   link(['x', 'x2']); link(['y', 'y2']); link(['h', 'h2']); link(['hn', 'hn2']);
-  for (const k of ['ULS', 'TLS', 'MLS']) $('n' + k).addEventListener('click', () => setNorm(k));
+  for (const k of ['ULS', 'TLS', 'MLS', 'REF']) $('n' + k).addEventListener('click', () => setNorm(k));
   for (const id of ['cp', 'cpn']) $(id).addEventListener('click', ev => {
     const cv = $(id); if (!D || !cv.pv) return; const rc = cv.getBoundingClientRect(), {ox, oy, s} = cv.pv;
     setXY((ev.clientX - rc.left - ox) / s, D.H - (ev.clientY - rc.top - oy) / s); draw();
