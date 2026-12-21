@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Fustes y DAP con bandas: TLS RAW, TLS L2B y MLS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e6e8ec);--mute:light-dark(#5b616d,#9aa1ad);--rule:light-dark(#dfe2e7,#262b34);--panel:light-dark(#f4f6f8,#161a21);
+--v0:light-dark(#0b4f8a,#5fa4e6);--v1:light-dark(#b0189a,#ff7be8);--v2:light-dark(#c25a00,#ff9a45);--ter:light-dark(#0a8a3a,#3ddc84);--pt:light-dark(#3a4150,#c9ced8);--gnd:light-dark(#8a8f99,#7d828e);--acc:light-dark(#c1121f,#ff5a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(18px,2.5vw,32px);padding-inline:max(1.5vw,16px)}
+.wrap{width:100%}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.08;font-weight:600;margin:0 0 8px}
+h2{font-size:clamp(22px,2vw,27px);line-height:1.15;font-weight:600;margin:0}
+h3{font-size:16px;font-weight:600;margin:0}
+p{margin:0}
+.lede{color:var(--mute);max-width:80ch}
+header.band{border-bottom:1px solid var(--rule)}
+.stands{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:16px}
+.stand{font:inherit;text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer}
+.stand b{display:block;font-size:17px}
+.stand span{display:block;font-size:13px;line-height:1.35;color:var(--mute)}
+.stand em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
+.stand.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.stand:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#load{color:var(--mute);min-height:1.5em}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:var(--mute)}
+.ctl select{font:inherit;font-size:16px;min-height:40px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);padding:2px 8px}
+.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.note{font-size:13px;color:var(--mute)}
+.read{font-size:14px;color:var(--mute);min-height:1.4em}
+.sum{font-size:14px;color:var(--mute);margin-top:4px;min-height:1.4em}
+footer.band{border-top:1px solid var(--rule)}
+#gate{position:fixed;inset:0;z-index:10;background:var(--bg);display:grid;place-items:center;padding:16px}
+#gate[hidden]{display:none}
+#gate form{width:min(380px,100%);display:grid;gap:12px}
+#gate h1{font-size:30px}
+#gate input,#gate button{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--rule);background:var(--panel);color:var(--ink)}
+#gate button{background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+#gerr{color:var(--acc);min-height:1.5em;margin:0}
+.back{font-size:14px;color:var(--mute)}
+.back a{color:inherit}
+.nhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:30px 0 8px;padding-top:18px;border-top:1px solid var(--rule)}
+.msum{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.msum th,.msum td{text-align:left;vertical-align:top;padding:4px 10px;border-bottom:1px solid var(--rule)}
+.msum th{color:var(--mute);font-weight:600}
+.msum td.v{white-space:nowrap;font-variant-numeric:tabular-nums}
+.msum td.v b{font-weight:600}
+.what{max-width:95ch;font-size:15px}
+.what p+p{margin-top:8px}
+.tblwrap{overflow-x:auto}
+.sw{width:12px;height:12px;display:inline-block;flex:none;vertical-align:-1px;margin-right:6px}
+.v0{color:var(--v0)}.v1{color:var(--v1)}.v2{color:var(--v2)}
+.sw.v0{background:var(--v0)}.sw.v1{background:var(--v1)}.sw.v2{background:var(--v2)}
+.sw.ter{border:2px solid var(--ter);border-radius:50%;background:transparent}
+.sw.gnd{background:var(--gnd);opacity:.7}
+.frow{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+@media(min-width:1000px){.frow{grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr)}.fleft{position:sticky;top:8px}}
+.fleft{display:flex;flex-direction:column;gap:10px}
+.slead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0}
+.slead label{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-size:14px;color:var(--ink);cursor:pointer}
+.slead input[type=checkbox]{margin:0;width:16px;height:16px;accent-color:var(--ink)}
+#pl{cursor:crosshair;background:var(--panel);border-radius:4px;display:block;touch-action:manipulation}
+.fempty{border:1px dashed var(--rule);border-radius:8px;padding:24px;color:var(--mute)}
+.fdt{margin:0 0 10px;font-size:17px}
+.cuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.cuts{grid-template-columns:minmax(0,1fr)}}
+.cut canvas{width:100%;display:block;background:var(--panel);border-radius:4px;aspect-ratio:1}
+.cut h3{display:flex;align-items:center;margin-bottom:4px}
+.cinfo{font-size:13px;line-height:1.45;margin-top:6px;color:var(--mute)}
+.cinfo b{color:var(--ink);font-weight:600}
+.cinfo .no{color:var(--acc)}
+.navrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}
+#lst{max-height:240px;overflow:auto;border:1px solid var(--rule);border-radius:8px;font-size:13px}
+#lst button{display:flex;gap:10px;width:100%;text-align:left;font:inherit;font-size:13px;padding:4px 10px;border:0;border-bottom:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;min-height:30px;align-items:center}
+#lst button.sel{background:var(--panel);box-shadow:inset 3px 0 0 var(--acc)}
+#lst button span{color:var(--mute)}
+#lst button i{font-style:normal;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div id="gate"><form id="gform" autocomplete="on">
+<h1>Fustes y DAP</h1>
+<p class="lede">Acceso restringido al equipo del proyecto. Mismo usuario y contraseña que el comparador.</p>
+<label for="gu">Usuario</label><input id="gu" name="username" autocomplete="username" required>
+<label for="gp">Contraseña</label><input id="gp" name="password" type="password" autocomplete="current-password" required>
+<button type="submit" id="gb">Entrar</button>
+<p id="gerr" role="alert"></p>
+</form></div>
+<header class="band">
+<div class="wrap">
+<p class="back"><a href="../">RODAL3D</a> · <a href="../cortes/">Cortes</a></p>
+<h1>Fustes y DAP: TLS RAW, TLS L2B y MLS</h1>
+<p class="lede">El mismo detector de fustes corrió sobre tres nubes de cada rodal con inventario de terreno. Elija un rodal, vea qué árboles encontró cada nube y revise caso por caso el corte del tronco entre 1,2 y 1,4 m.</p>
+<div class="stands" id="stands"></div>
+</div>
+</header>
+<section class="band">
+<div class="wrap">
+<div class="what">
+<p><b>Conclusión.</b> El TLS raleado (L2B) es el más robusto y barato para encontrar fustes: F1 de 0,73 a 0,99. El TLS RAW encuentra casi los mismos árboles pero agrega falsos positivos y cuesta mucho más. El MLS tiene alta precisión, pero pierde árboles (en tepa casi todos). Para el DAP, en TLS conviene el contorno exterior; el círculo lo subestima. El MLS da el mejor DAP con círculo donde detecta bien. El detector se calibró con TLS raleado, así que la comparación favorece al L2B.</p>
+</div>
+<p id="load" class="sum"></p>
+<p class="sum" id="sum"></p>
+<div class="tblwrap"><table class="msum" id="msum"></table></div>
+<p class="note" id="mnote" style="margin-top:6px"></p>
+
+<div class="nhead"><h2>Planta y cortes</h2></div>
+<div class="frow">
+<div class="fleft">
+<div class="slead" id="vchk"></div>
+<div class="slead">
+<label><input type="checkbox" id="cF" checked><span class="sw gnd"></span>Fondo TLS L2B (1,2–1,4 m)</label>
+<label><input type="checkbox" id="cT" checked><span class="sw ter"></span>Terreno</label>
+<label><input type="checkbox" id="cL" checked>Líneas detección ↔ terreno</label>
+</div>
+<span class="ctl"><label for="fm">Mostrar</label><select id="fm"></select></span>
+<canvas id="pl" aria-label="Planta del rodal con árboles de terreno y detecciones; clic para elegir el objeto más cercano"></canvas>
+<p class="read" id="rpl"></p>
+<p class="note">Clic en la planta: se elige el objeto más cercano (árbol de terreno o detección sin árbol de terreno). Los círculos verdes tienen el DAP de terreno. Las marcas de color son las detecciones de cada nube: cuadrado TLS RAW, rombo TLS L2B, equis MLS. Con un filtro distinto de «todos», lo que queda fuera se atenúa.</p>
+</div>
+<div class="fright">
+<p class="fempty" id="dvacio">Haga clic en la planta o elija un objeto de la lista para ver sus tres cortes.</p>
+<div id="det" hidden>
+<h3 id="dt" class="fdt"></h3>
+<div class="cuts" id="cuts"></div>
+<p class="note" style="margin-top:8px">Los tres cortes tienen la misma escala (1:1) y la misma ventana: ±1,2 m alrededor del objeto, con todos los puntos de 1,2 a 1,4 m de altura sobre el suelo. Verde: círculo de terreno con el DAP medido. Punteado de color: estimador «círculo» (<code>dap_m</code>). Continuo de color: estimador «contorno» (<code>dap_outer_m</code>). Ambos en la posición detectada.</p>
+</div>
+<div class="nhead" style="margin-top:20px;padding-top:12px"><h3>Objetos del filtro elegido</h3></div>
+<div class="navrow"><button class="chip" id="prev" type="button">← Anterior</button><button class="chip" id="next" type="button">Siguiente →</button><span class="ctl" id="lcnt"></span></div>
+<div id="lst" role="listbox" aria-label="Objetos del filtro"></div>
+<p class="note" style="margin-top:6px">En la lista, R = TLS RAW, L = TLS L2B, M = MLS: ✓ encontrado y emparejado con el terreno, ✗ árbol de terreno perdido, F falso positivo. Teclas ← y → para recorrerla.</p>
+</div>
+</div>
+</div>
+</section>
+<footer class="band">
+<div class="wrap note">
+<p>Detector: <code>detect_stems_ram.py</code> con los mismos parámetros en las tres nubes; banda de 0,5 a 3,0 m sobre el DTM combinado, filtrada de puntos aislados. Emparejamiento húngaro 2D con distancia máxima de 2 m contra el inventario de terreno (<code>Field_dap</code> en cm). Árbol perdido (FN): árbol de terreno sin detección emparejada. Falso positivo (FP): detección sin árbol de terreno; las que están a menos de 0,5 m entre sí (aunque sean de distintas nubes) se muestran como un solo objeto. Precisión = TP / detecciones; recall = TP / árboles de terreno; F1 = su media armónica. DAP «círculo»: círculo ajustado a la sección; «contorno»: envolvente exterior. Error típico = RMSE; sesgo = estimado menos terreno (negativo: subestima). El fondo y los cortes usan la nube de la banda ya filtrada; los cortes con más de 150 mil puntos muestran una muestra al azar.</p>
+</div>
+</footer>
+<script>
+{
+const R2 = 'https://pub-394184f1266c46d1b234a4b7f925fff2.r2.dev/fustes_banda';
+// solo en localhost se admite ?data=<url> para probar con datos locales
+const DATA = (['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('data')) || R2;
+let KEY = null;
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const decr = (k, u) => crypto.subtle.decrypt({name: 'AES-GCM', iv: u.subarray(0, 12)}, k, u.subarray(12));
+async function getBytes(name, prog) {
+  const r = await fetch(`${DATA}/${name}.enc`); if (!r.ok) throw new Error(name + ' HTTP ' + r.status);
+  let b;
+  if (prog && r.body && r.body.getReader) {
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; prog(got); }
+    b = new Uint8Array(got); let o = 0; for (const p of parts) { b.set(p, o); o += p.length; }
+  } else b = new Uint8Array(await r.arrayBuffer());
+  return new Uint8Array(await decr(KEY, b));
+}
+const getJSON = async (name, prog) => JSON.parse(new TextDecoder().decode(await getBytes(name, prog)));
+async function deriveKey(user, pass) {
+  const kdf = await (await fetch(DATA + '/kdf.json', {cache: 'no-store'})).json();
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(user + ':' + pass), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: unb64(kdf.salt), iterations: kdf.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, true, ['decrypt']);
+  await decr(k, unb64(kdf.check)); return k;
+}
+const $ = id => document.getElementById(id);
+const $$ = s => document.querySelectorAll(s);
+const fmt = (v, d = 1) => v == null || !isFinite(v) ? '–' : Number(v).toLocaleString('es-CL', {minimumFractionDigits: d, maximumFractionDigits: d});
+const sgn = (v, d = 1) => v == null || !isFinite(v) ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), d);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const cache = {};
+let IDX = [], D = null, want = null, SEL = -1, LIST = [], INSET = null, col = {}, selTok = 0;
+
+const VN = ['TLS RAW', 'TLS L2B', 'MLS'], VL = ['R', 'L', 'M'];
+
+function cssColor(v) { const t = document.createElement('i'); t.style.color = `var(${v})`; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; }
+function readColors() {
+  col.panel = getComputedStyle($('pl')).backgroundColor; col.ink = getComputedStyle(document.body).color;
+  col.v = [cssColor('--v0'), cssColor('--v1'), cssColor('--v2')]; col.ter = cssColor('--ter'); col.pt = cssColor('--pt'); col.gnd = cssColor('--gnd'); col.acc = cssColor('--acc'); col.mute = cssColor('--mute');
+}
+const rgbOf = c => (c.match(/\d+(\.\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number);
+
+// ---------- datos ----------
+function decodeFondo(u8) {
+  const n = Math.floor(u8.length / 9), dv = new DataView(u8.buffer, u8.byteOffset, n * 9), X = new Float32Array(n), Y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { X[i] = dv.getInt16(i * 9, true) / 100; Y[i] = dv.getInt16(i * 9 + 2, true) / 100; }
+  return {n, X, Y};
+}
+function decodeSlice(u8, off, n) {
+  const dv = new DataView(u8.buffer, u8.byteOffset + off * 9, n * 9), X = new Float32Array(n), Y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { X[i] = dv.getInt16(i * 9, true) / 100; Y[i] = dv.getInt16(i * 9 + 2, true) / 100; }
+  return {n, X, Y};
+}
+function prepare(j, fondo) {
+  const d = {id: j.stand, o: j.origen, W: j.ancho, H: j.alto, poly: j.poligono, met: j.metricas, ter: j.terreno, det: j.detecciones, obj: j.objetos,
+    fondo, vox: j.voxel_fondo_m, win: j.ventana_m, cap: j.cap_puntos, nT: j.terreno.length, grp: {}};
+  return d;
+}
+function groupBytes(g) {
+  const id = D.id;
+  if (!D.grp[g]) D.grp[g] = getBytes(`${id}_g${g}.bin`);
+  return D.grp[g];
+}
+
+// ---------- filtro ----------
+const stat = (o, vi) => { const w = o.v[vi]; return w == null ? (o.t === 't' ? 'fn' : 'none') : (w[0] ? 'tp' : 'fp'); };
+function buildFilter() {
+  const m = $('fm').value; let L = D.obj.slice();
+  if (m.startsWith('fn:')) { const vi = +m.slice(3); L = L.filter(o => stat(o, vi) === 'fn').sort((a, b) => (b.dap || 0) - (a.dap || 0)); }
+  else if (m.startsWith('fp:')) { const vi = +m.slice(3); L = L.filter(o => stat(o, vi) === 'fp'); }
+  LIST = L; INSET = m === 'all' ? null : new Set(L.map(o => o.id));
+  const show = L.slice(0, 600);
+  $('lst').innerHTML = show.map(o => {
+    const st = [0, 1, 2].map(vi => { const s = stat(o, vi); const ch = s === 'tp' ? '✓' : s === 'fn' ? '✗' : s === 'fp' ? 'F' : '·'; return `<i class="v${vi}">${VL[vi]}${ch}</i>`; }).join(' ');
+    return `<button type="button" data-k="${o.id}"><b>${o.t === 't' ? 'Terreno ' + o.id : 'Detección ' + o.id}</b><span>${o.t === 't' ? (o.dap != null ? fmt(o.dap * 100, 0) + ' cm' : 'sin DAP') : 'sin árbol de terreno'}</span>${st}</button>`;
+  }).join('') + (L.length > show.length ? `<div class="note" style="padding:6px 10px">Se muestran los primeros ${show.length} de ${L.length}; siga con «Siguiente».</div>` : '');
+  for (const b of $$('#lst button')) b.addEventListener('click', () => select(+b.dataset.k, false));
+  $('lcnt').textContent = L.length ? `${L.length.toLocaleString('es-CL')} objetos` : 'ningún objeto con este filtro';
+}
+
+// ---------- planta ----------
+function setupCanvas(cv, wcss, hcss) {
+  const dpr = window.devicePixelRatio || 1;
+  cv.style.width = wcss + 'px'; cv.style.height = hcss + 'px'; cv.width = Math.round(wcss * dpr); cv.height = Math.round(hcss * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, wcss, hcss); return [g, dpr];
+}
+function scaleBar(g, s, x, y, lim = 110) {
+  let m = 0.05; for (const c of [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50]) if (c * s <= lim) m = c;
+  g.strokeStyle = col.ink; g.fillStyle = col.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + m * s, y); g.stroke();
+  g.font = '12px Literata, Georgia, serif'; g.fillText(m < 1 ? fmt(m * 100, 0) + ' cm' : fmt(m, 0) + ' m', x, y - 6);
+}
+let base = null; const PV = {};
+function layoutPlan() {
+  const cv = $('pl'), par = cv.parentElement, availW = Math.max(240, par.clientWidth), maxH = Math.max(320, innerHeight - 220);
+  const w = Math.min(availW, maxH * D.W / D.H), h = w * D.H / D.W; Object.assign(PV, {w, h, s: w / D.W});
+}
+const baseKey = () => [PV.w | 0, PV.h | 0, devicePixelRatio, $('cF').checked, D.id, col.gnd].join('|');
+function renderBase() {
+  const dpr = devicePixelRatio || 1, wd = Math.round(PV.w * dpr), hd = Math.round(PV.h * dpr), sd = PV.s * dpr;
+  const img = new ImageData(wd, hd), u32 = new Uint32Array(img.data.buffer), g = rgbOf(col.gnd), c = (255 << 24) | (g[2] << 16) | (g[1] << 8) | g[0];
+  if ($('cF').checked) {
+    const r = Math.max(1, Math.round(0.02 * sd * 1.5)), F = D.fondo;
+    for (let i = 0; i < F.n; i++) {
+      const px = Math.round(F.X[i] * sd), py = Math.round(hd - F.Y[i] * sd);
+      for (let a = 0; a < r; a++) { const yy = py - a; if (yy < 0 || yy >= hd) continue; for (let b = 0; b < r; b++) { const xx = px + b; if (xx >= 0 && xx < wd) u32[yy * wd + xx] = c; } }
+    }
+  }
+  const oc = document.createElement('canvas'); oc.width = wd; oc.height = hd; oc.getContext('2d').putImageData(img, 0, 0); base = {key: baseKey(), canvas: oc};
+}
+function mark(g, vi, px, py, a) {
+  const r = 5; g.beginPath();
+  if (vi === 0) g.rect(px - r, py - r, 2 * r, 2 * r);
+  else if (vi === 1) { g.moveTo(px, py - r - 1); g.lineTo(px + r + 1, py); g.lineTo(px, py + r + 1); g.lineTo(px - r - 1, py); g.closePath(); }
+  else { g.moveTo(px - r, py - r); g.lineTo(px + r, py + r); g.moveTo(px + r, py - r); g.lineTo(px - r, py + r); }
+  g.globalAlpha = a; g.strokeStyle = col.panel; g.lineWidth = 4; g.stroke(); g.strokeStyle = col.v[vi]; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1;
+}
+const shown = vi => $('v' + vi).checked;
+function drawPlan() {
+  if (!D) return;
+  layoutPlan();
+  const cv = $('pl'), [g] = setupCanvas(cv, PV.w, PV.h), s = PV.s, H = D.H;
+  if (!base || base.key !== baseKey()) renderBase();
+  g.drawImage(base.canvas, 0, 0, PV.w, PV.h);
+  const P = (x, y) => [x * s, (H - y) * s];
+  const al = id => INSET && !INSET.has(id) ? 0.22 : 1;
+  g.strokeStyle = col.ink; g.lineWidth = 1.2; g.globalAlpha = 0.8;
+  for (const ring of D.poly) { g.beginPath(); ring.forEach(([x, y], q) => { const [px, py] = P(x, y); q ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); }
+  g.globalAlpha = 1;
+  if ($('cL').checked) for (let vi = 0; vi < 3; vi++) {
+    if (!shown(vi)) continue; g.strokeStyle = col.v[vi]; g.lineWidth = 1;
+    for (const q of D.det[vi]) { if (!q[4] || q[5] == null) continue; const t = D.ter[q[5]], [ax, ay] = P(t[0], t[1]), [bx, by] = P(q[0], q[1]); g.globalAlpha = al(q[6]) * 0.9; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke(); }
+    g.globalAlpha = 1;
+  }
+  if ($('cT').checked) D.ter.forEach((t, i) => {
+    const [px, py] = P(t[0], t[1]); g.globalAlpha = al(i); g.beginPath(); g.arc(px, py, Math.max(4, (t[2] || 0.2) / 2 * s), 0, 7);
+    g.strokeStyle = col.panel; g.lineWidth = 4; g.stroke(); g.strokeStyle = col.ter; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1;
+  });
+  for (let vi = 0; vi < 3; vi++) { if (!shown(vi)) continue; for (const q of D.det[vi]) { const [px, py] = P(q[0], q[1]); mark(g, vi, px, py, al(q[6])); } }
+  const o = D.obj[SEL];
+  if (o) { const [px, py] = P(o.x, o.y); g.beginPath(); g.arc(px, py, 16, 0, 7); g.strokeStyle = col.panel; g.lineWidth = 6; g.stroke(); g.strokeStyle = col.acc; g.lineWidth = 3; g.stroke(); }
+  scaleBar(g, s, 12, PV.h - 12);
+  $('rpl').textContent = `${D.fondo.n.toLocaleString('es-CL')} puntos de fondo (vóxel de ${fmt(D.vox * 100, 0)} cm); ${D.nT} árboles de terreno y ${D.obj.length - D.nT} detecciones sin terreno (falsos positivos agrupados)` + (INSET ? `; ${LIST.length} con el filtro.` : '.');
+}
+function pick(x, y) {
+  let best = -1, bd = Math.pow(40 / PV.s, 2);
+  for (const o of D.obj) { const d2 = (o.x - x) ** 2 + (o.y - y) ** 2; if (d2 < bd) { bd = d2; best = o.id; } }
+  return best;
+}
+
+// ---------- cortes ----------
+function infoHTML(o, vi) {
+  const w = o.v[vi], n = o.pts[vi], np = n[2], nt = n[3];
+  let h = `<b>${np.toLocaleString('es-CL')}</b> puntos` + (np < nt ? ` (muestra de ${nt.toLocaleString('es-CL')})` : '') + '<br>';
+  if (w == null) return h + (o.t === 't' ? '<b class="no">No detectado</b>: árbol de terreno perdido.' : 'Sin detección en este objeto.');
+  const [m, id, x, y, d, dO, dist] = w;
+  const dd = Math.hypot(x - o.x, y - o.y);
+  h += m ? `<b>Detectado</b> (fuste ${id}), a ${fmt(dist != null ? dist : dd, 2)} m del terreno` : `<b class="no">Falso positivo</b> (fuste ${id}), sin árbol de terreno emparejado`;
+  if (dd > D.win) h += ` · fuera de la ventana (a ${fmt(dd, 1)} m del centro)`;
+  h += '<br>';
+  const ref = o.t === 't' && o.dap != null ? o.dap * 100 : null;
+  const one = (lab, v) => v == null ? `${lab}: sin valor` : `${lab}: <b>${fmt(v * 100, 1)} cm</b>` + (ref != null && m ? ` (${sgn(v * 100 - ref, 1)} cm)` : '');
+  return h + one('DAP círculo', d) + '<br>' + one('DAP contorno', dO);
+}
+function drawCut(cv, o, vi, pts) {
+  const wcss = Math.max(120, cv.parentElement.clientWidth), win = D.win, s = wcss / (2 * win);
+  const [g] = setupCanvas(cv, wcss, wcss), c = wcss / 2, P = (x, y) => [c + (x - o.x) * s, c - (y - o.y) * s];
+  g.strokeStyle = col.mute; g.globalAlpha = 0.25; g.lineWidth = 1; g.beginPath(); g.moveTo(c, 0); g.lineTo(c, wcss); g.moveTo(0, c); g.lineTo(wcss, c); g.stroke(); g.globalAlpha = 1;
+  if (pts) { const r = Math.max(1.8, 0.008 * s); g.fillStyle = col.pt; g.globalAlpha = 0.75; for (let i = 0; i < pts.n; i++) { const [px, py] = P(pts.X[i], pts.Y[i]); g.fillRect(px - r / 2, py - r / 2, r, r); } g.globalAlpha = 1; }
+  const circ = (cx, cy, rad, color, dash, lw) => { g.beginPath(); g.arc(cx, cy, Math.max(1.5, rad * s), 0, 7); g.setLineDash([]); g.strokeStyle = col.panel; g.lineWidth = lw + 2.5; g.stroke(); g.setLineDash(dash); g.strokeStyle = color; g.lineWidth = lw; g.stroke(); g.setLineDash([]); };
+  if (o.t === 't' && o.dap != null) circ(c, c, o.dap / 2, col.ter, [], 2);
+  if (o.t === 't' && o.dap == null) { g.strokeStyle = col.ter; g.lineWidth = 2; g.beginPath(); g.moveTo(c - 6, c); g.lineTo(c + 6, c); g.moveTo(c, c - 6); g.lineTo(c, c + 6); g.stroke(); }
+  const w = o.v[vi];
+  if (w) {
+    const [px, py] = P(w[2], w[3]);
+    if (w[5] != null) circ(px, py, w[5] / 2, col.v[vi], [], 2);
+    if (w[4] != null) circ(px, py, w[4] / 2, col.v[vi], [5, 4], 2);
+    g.beginPath(); g.moveTo(px - 4, py); g.lineTo(px + 4, py); g.moveTo(px, py - 4); g.lineTo(px, py + 4); g.strokeStyle = col.v[vi]; g.lineWidth = 1.5; g.stroke();
+  }
+  scaleBar(g, s, 8, wcss - 10, wcss * 0.4);
+}
+async function renderCuts(o, tok) {
+  $('cuts').innerHTML = [0, 1, 2].map(vi => `<div class="cut"><h3><span class="sw v${vi}"></span>${VN[vi]}</h3><canvas id="cc${vi}" aria-label="Corte de ${VN[vi]}"></canvas><div class="cinfo" id="ci${vi}">Cargando…</div></div>`).join('');
+  let u8; try { u8 = await groupBytes(o.pts[0][0]); } catch (e) { $('cuts').innerHTML = `<p class="fempty">No se pudieron cargar los puntos (${esc(e.message)}).</p>`; return; }
+  if (tok !== selTok) return;
+  for (let vi = 0; vi < 3; vi++) { const n = o.pts[vi]; drawCut($('cc' + vi), o, vi, decodeSlice(u8, n[1], n[2])); $('ci' + vi).innerHTML = infoHTML(o, vi); }
+}
+function detail() {
+  const o = D && D.obj[SEL]; $('det').hidden = !o; $('dvacio').hidden = !!o; if (!o) return;
+  $('dt').textContent = o.t === 't' ? `Árbol de terreno ${o.id}: DAP ${o.dap != null ? fmt(o.dap * 100, 1) + ' cm' : 'sin dato'}, altura ${o.ht != null ? fmt(o.ht, 1) + ' m' : 'sin dato'} · E ${fmt(D.o[0] + o.x, 1)} N ${fmt(D.o[1] + o.y, 1)}` : `Objeto ${o.id}: detección sin árbol de terreno (falso positivo) · E ${fmt(D.o[0] + o.x, 1)} N ${fmt(D.o[1] + o.y, 1)}`;
+  renderCuts(o, ++selTok);
+}
+function select(k, scroll = true) {
+  SEL = k; drawPlan(); detail();
+  for (const b of $$('#lst button')) b.classList.toggle('sel', +b.dataset.k === k);
+  const b = document.querySelector(`#lst button[data-k="${k}"]`), L = $('lst');
+  if (b && scroll) { if (b.offsetTop < L.scrollTop) L.scrollTop = b.offsetTop; else if (b.offsetTop + b.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = b.offsetTop + b.offsetHeight - L.clientHeight; }
+  const p = LIST.findIndex(t => t.id === k); $('lcnt').textContent = !LIST.length ? 'ningún objeto con este filtro' : (p >= 0 ? `${p + 1} de ${LIST.length.toLocaleString('es-CL')}` : `fuera de la lista (${LIST.length.toLocaleString('es-CL')})`);
+}
+function step(d) {
+  if (!LIST.length) return;
+  let p = LIST.findIndex(t => t.id === SEL); p = p < 0 ? (d > 0 ? 0 : LIST.length - 1) : (p + d + LIST.length) % LIST.length; select(LIST[p].id);
+}
+
+// ---------- métricas ----------
+function metricsTable() {
+  const rows = [0, 1, 2].map(vi => {
+    const m = D.met[D.vars[vi]] || {}, a = m.dap || {}, b = m.dap_outer || {};
+    return `<tr><td><span class="sw v${vi}"></span><b>${VN[vi]}</b></td><td class="v">${m.TP ?? '–'}</td><td class="v">${m.FP ?? '–'}</td><td class="v">${m.FN ?? '–'}</td><td class="v">${fmt(m.precision, 2)}</td><td class="v">${fmt(m.recall, 2)}</td><td class="v"><b>${fmt(m.F1, 2)}</b></td>` +
+      `<td class="v">${fmt(a.rmse_cm, 1)} / ${sgn(a.sesgo_cm, 1)} cm</td><td class="v">${fmt(b.rmse_cm, 1)} / ${sgn(b.sesgo_cm, 1)} cm</td></tr>`;
+  }).join('');
+  $('msum').innerHTML = '<thead><tr><th>Nube</th><th>Árboles encontrados (TP)</th><th>Detecciones falsas (FP)</th><th>Árboles perdidos (FN)</th><th>Precisión</th><th>Recall</th><th>F1</th><th>DAP círculo: error típico / sesgo</th><th>DAP contorno: error típico / sesgo</th></tr></thead><tbody>' + rows + '</tbody>';
+  $('mnote').textContent = `Terreno: ${D.nT} árboles. Encontrados: emparejados con un árbol medido a menos de 2 m. Precisión: de lo detectado, qué parte es un árbol real. Recall: de los árboles medidos, qué parte se encontró. F1 resume ambos (1 es perfecto). Error típico: diferencia típica del DAP contra el terreno; sesgo negativo: el método mide menos que el terreno.`;
+}
+
+async function chooseStand(id) {
+  want = id;
+  for (const b of $$('.stand')) b.classList.toggle('sel', b.dataset.id === id);
+  try { if (location.hash !== '#' + id) location.hash = id; } catch (e) {}
+  try {
+    if (!cache[id]) {
+      $('load').textContent = `Cargando ${id}…`;
+      const j = await getJSON(`${id}.json`);
+      const f = await getBytes(`${id}_fondo.bin`, got => { if (want === id) $('load').textContent = `Cargando el fondo de ${id}: ${fmt(got / 1048576, 1)} MB…`; });
+      $('load').textContent = `Preparando ${id}…`; await new Promise(r => setTimeout(r, 20));
+      const d = prepare(j, decodeFondo(f)); d.vars = j.variantes;
+      // las detecciones y los objetos se indexan por posición de variante (0 tls_raw, 1 tls_l2b, 2 mls)
+      d.det = j.variantes.map(v => j.detecciones[v]);
+      cache[id] = d;
+    }
+  } catch (err) { if (want === id) $('load').textContent = `No se pudieron cargar los datos de ${id} (${err.message}).`; return; }
+  if (want !== id) return;
+  D = cache[id]; $('load').textContent = ''; base = null; SEL = -1;
+  $('sum').innerHTML = `<b>${esc(D.id)}</b>: ${D.nT} árboles de terreno; detecciones: ${D.det.map((a, vi) => `${VN[vi]} ${a.length}`).join(', ')}; ${D.obj.length - D.nT} objetos sin árbol de terreno.`;
+  metricsTable(); $('fm').value = 'all'; buildFilter();
+  select(LIST.length ? LIST[0].id : -1, true);
+}
+
+async function start() {
+  readColors();
+  IDX = await getJSON('indice.json');
+  $('stands').innerHTML = IDX.map(s => `<button class="stand" type="button" data-id="${esc(s.id)}"><b>${esc(s.id)}</b><span>${s.n_terreno} árboles de terreno</span><span>F1: <span class="v0">RAW <em>${fmt(s.f1.tls_raw, 2)}</em></span> · <span class="v1">L2B <em>${fmt(s.f1.tls_l2b, 2)}</em></span> · <span class="v2">MLS <em>${fmt(s.f1.mls, 2)}</em></span></span></button>`).join('');
+  for (const b of $$('.stand')) b.addEventListener('click', () => chooseStand(b.dataset.id));
+  $('vchk').innerHTML = VN.map((n, vi) => `<label><input type="checkbox" id="v${vi}" checked><span class="sw v${vi}"></span>${n}</label>`).join('');
+  $('fm').innerHTML = '<option value="all">Todos los objetos</option>' + VN.map((n, vi) => `<option value="fn:${vi}">Árboles perdidos por ${n} (FN)</option>`).join('') + VN.map((n, vi) => `<option value="fp:${vi}">Falsos positivos de ${n}</option>`).join('');
+  $('fm').addEventListener('change', () => { if (!D) return; buildFilter(); select(LIST.length ? LIST[0].id : SEL, true); });
+  for (const id of ['cF', 'cT', 'cL', 'v0', 'v1', 'v2']) $(id).addEventListener('input', () => { if (D) drawPlan(); });
+  $('pl').addEventListener('click', ev => { if (!D) return; const rc = $('pl').getBoundingClientRect(), k = pick((ev.clientX - rc.left) / PV.s, D.H - (ev.clientY - rc.top) / PV.s); if (k >= 0) select(k); });
+  $('prev').addEventListener('click', () => step(-1)); $('next').addEventListener('click', () => step(1));
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); });
+  let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (D) { drawPlan(); detail(); } }, 120); }).observe($('pl').parentElement);
+  const re = () => { readColors(); base = null; if (D) { drawPlan(); detail(); } };
+  new MutationObserver(re).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', re);
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (IDX.some(s => s.id === id) && id !== want) chooseStand(id); });
+  const h = location.hash.slice(1);
+  chooseStand(IDX.some(s => s.id === h) ? h : IDX[0].id);
+}
+const report = m => { $('load').textContent = 'Error en la página: ' + m; };
+window.addEventListener('error', e => report(e.message));
+window.addEventListener('unhandledrejection', e => report(e.reason && e.reason.message || e.reason));
+function go() { $('gate').hidden = true; start().catch(err => report(err.message)); }
+$('gform').addEventListener('submit', async e => {
+  e.preventDefault(); $('gb').disabled = true; $('gerr').textContent = 'Verificando…';
+  try {
+    KEY = await deriveKey($('gu').value.trim(), $('gp').value);
+    try { sessionStorage.setItem('cmpk', btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw', KEY))))); } catch (_) {}
+    $('gerr').textContent = ''; go();
+  } catch (_) { $('gerr').textContent = 'Usuario o contraseña incorrectos.'; } finally { $('gb').disabled = false; }
+});
+(async () => { try { const s = sessionStorage.getItem('cmpk'); if (s) { KEY = await crypto.subtle.importKey('raw', unb64(s), 'AES-GCM', false, ['decrypt']); go(); } } catch (_) {} })();
+}
+</script>
+</body>
+</html>
