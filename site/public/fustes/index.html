@@ -73,6 +73,12 @@ footer.band{border-top:1px solid var(--rule)}
 @media(max-width:700px){.cuts{grid-template-columns:minmax(0,1fr)}}
 .cut canvas{width:100%;display:block;background:var(--panel);border-radius:4px;aspect-ratio:1}
 .cut h3{display:flex;align-items:center;margin-bottom:4px}
+.pfs{margin-top:16px}
+.pfs h3.pft{margin:14px 0 6px}
+.pfrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+@media(max-width:700px){.pfrow{grid-template-columns:minmax(0,1fr)}}
+.pf canvas{width:100%;display:block;background:var(--panel);border-radius:4px}
+.pf h3{display:flex;align-items:center;margin-bottom:4px}
 .cinfo{font-size:13px;line-height:1.45;margin-top:6px;color:var(--mute)}
 .cinfo b{color:var(--ink);font-weight:600}
 .cinfo .no{color:var(--acc)}
@@ -130,7 +136,8 @@ footer.band{border-top:1px solid var(--rule)}
 <div id="det" hidden>
 <h3 id="dt" class="fdt"></h3>
 <div class="cuts" id="cuts"></div>
-<p class="note" style="margin-top:8px">Los tres cortes tienen la misma escala (1:1) y la misma ventana: ±1,2 m alrededor del objeto, con todos los puntos de 1,2 a 1,4 m de altura sobre el suelo. Verde: círculo de terreno con el DAP medido. Punteado de color: estimador «círculo» (<code>dap_m</code>). Continuo de color: estimador «contorno» (<code>dap_outer_m</code>). Ambos en la posición detectada.</p>
+<div id="pfs" class="pfs" hidden></div>
+<p class="note" style="margin-top:8px">Los tres cortes tienen la misma escala (1:1) y la misma ventana: ±1,2 m alrededor del objeto, con todos los puntos de 1,2 a 1,4 m de altura sobre el suelo. Los perfiles verticales XZ e YZ (si hay datos): franja de ±10 cm del centro del objeto con todos los puntos de la nube completa (no solo la banda de 3 m), altura sobre el DTM combinado, misma escala 1:1 y mismo rango vertical en los seis paneles; banda roja = franja de corte 1,2–1,4 m, línea punteada = eje del objeto, triángulo verde = altura de terreno (<code>Field_ht</code>). Verde: círculo de terreno con el DAP medido. Punteado de color: estimador «círculo» (<code>dap_m</code>). Continuo de color: estimador «contorno» (<code>dap_outer_m</code>). Ambos en la posición detectada.</p>
 </div>
 <div class="nhead" style="margin-top:20px;padding-top:12px"><h3>Objetos del filtro elegido</h3></div>
 <div class="navrow"><button class="chip" id="prev" type="button">← Anterior</button><button class="chip" id="next" type="button">Siguiente →</button><span class="ctl" id="lcnt"></span></div>
@@ -331,10 +338,57 @@ async function renderCuts(o, tok) {
   if (tok !== selTok) return;
   for (let vi = 0; vi < 3; vi++) { const n = o.pts[vi]; drawCut($('cc' + vi), o, vi, decodeSlice(u8, n[1], n[2])); $('ci' + vi).innerHTML = infoHTML(o, vi); }
 }
+// ---------- perfiles verticales (XZ, YZ) ----------
+function perfBytes(f) {
+  if (!D.pg) D.pg = {};
+  if (!D.pg[f]) D.pg[f] = getBytes(`${D.id}_p${f}.bin`);
+  return D.pg[f];
+}
+function perfPts(u8, blk, strip, o) {
+  const [off, n] = blk, dv = new DataView(u8.buffer, u8.byteOffset + off * 9, n * 9), U = new Float32Array(n), Z = new Float32Array(n), c = strip === 0 ? o.x : o.y;
+  for (let i = 0; i < n; i++) { U[i] = dv.getInt16(i * 9 + (strip === 0 ? 0 : 2), true) / 100 - c; Z[i] = dv.getInt16(i * 9 + 4, true) / 100; }
+  return {n, U, Z};
+}
+function drawProfile(cv, o, vi, strip, pts, lo, hi) {
+  const R = D.perf.semi_ancho_m, W0 = Math.max(120, cv.parentElement.clientWidth), Hmax = Math.min(1100, Math.max(600, innerHeight * 0.9));
+  const s = Math.min(W0 / (2 * R), (Hmax - 16) / (hi - lo + 1)), h = Math.ceil((hi - lo + 1) * s + 16);
+  const [g] = setupCanvas(cv, W0, h), ox = (W0 - 2 * R * s) / 2, z0 = h - 8, Y = z => z0 - (z - lo) * s;
+  g.fillStyle = col.panel; g.fillRect(0, 0, W0, h); g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(ox, 0, 2 * R * s, h);
+  g.strokeStyle = col.mute; g.fillStyle = col.mute; g.lineWidth = 1; g.font = '13px Literata, Georgia, serif';
+  for (let z = Math.ceil(lo / 5) * 5 + 0; z <= hi; z += 5) { const y = Y(z); g.globalAlpha = z === 0 ? 0.7 : 0.25; g.beginPath(); g.moveTo(ox, y); g.lineTo(ox + 2 * R * s, y); g.stroke(); g.globalAlpha = 1; g.fillText((z === 0 ? '0' : fmt(z, 0)) + ' m', Math.max(2, ox - 38), y + 4); }
+  g.fillStyle = col.acc; g.globalAlpha = 0.14; g.fillRect(ox, Y(D.franja[1]), 2 * R * s, (D.franja[1] - D.franja[0]) * s); g.globalAlpha = 1;
+  const r = Math.max(1.2, 0.012 * s); g.fillStyle = col.v[vi]; g.globalAlpha = 0.5;
+  for (let i = 0; i < pts.n; i++) g.fillRect(ox + (pts.U[i] + R) * s - r / 2, Y(pts.Z[i]) - r / 2, r, r);
+  g.globalAlpha = 1;
+  g.strokeStyle = col.mute; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(W0 / 2, 0); g.lineTo(W0 / 2, h); g.stroke(); g.setLineDash([]);
+  if (o.ht != null && o.ht >= lo && o.ht <= hi) {   // altura de terreno (Field_ht): triángulo en el eje
+    const y = Y(o.ht); g.beginPath(); g.moveTo(W0 / 2, y); g.lineTo(W0 / 2 - 7, y - 12); g.lineTo(W0 / 2 + 7, y - 12); g.closePath();
+    g.fillStyle = col.ter; g.strokeStyle = col.panel; g.lineWidth = 2; g.stroke(); g.fill();
+  }
+  scaleBar(g, s, ox + 2, 22);
+}
+async function renderPerfiles(o, tok) {
+  const box = $('pfs'), P = D.perf && D.perf.objetos[o.id];
+  if (!P) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  const NM = ['XZ (oeste – este)', 'YZ (sur – norte)'];
+  box.innerHTML = [0, 1].map(st => `<h3 class="pft">Perfil ${NM[st]}: franja de ±${fmt(D.perf.semi_franja_m * 100, 0)} cm, todo el alto</h3><div class="pfrow">` +
+    [0, 1, 2].map(vi => `<div class="pf"><h3><span class="sw v${vi}"></span>${VN[vi]}</h3><canvas id="pc${st}${vi}" aria-label="Perfil ${st ? 'YZ' : 'XZ'} de ${VN[vi]}"></canvas><div class="cinfo" id="pi${st}${vi}">Cargando…</div></div>`).join('') + '</div>').join('');
+  let u8; try { u8 = await perfBytes(P.f); } catch (e) { box.innerHTML = `<p class="fempty">No se pudieron cargar los perfiles (${esc(e.message)}).</p>`; return; }
+  if (tok !== selTok) return;
+  const pts = [[], []]; let hi = 5;
+  for (let st = 0; st < 2; st++) for (let vi = 0; vi < 3; vi++) { const q = perfPts(u8, P.p[st][vi], st, o); pts[st][vi] = q; for (let i = 0; i < q.n; i++) if (q.Z[i] > hi) hi = q.Z[i]; }
+  const lo = D.perf.z_min_m;
+  for (let st = 0; st < 2; st++) for (let vi = 0; vi < 3; vi++) {
+    drawProfile($(`pc${st}${vi}`), o, vi, st, pts[st][vi], lo, hi);
+    const [, ns, nt] = P.p[st][vi];
+    $(`pi${st}${vi}`).innerHTML = `<b>${ns.toLocaleString('es-CL')}</b> de ${nt.toLocaleString('es-CL')} puntos guardados` + (ns < nt ? ' · <b class="no">recortado: muestra al azar</b>' : '') + (o.ht != null ? '' : ' · sin altura de terreno');
+  }
+}
 function detail() {
   const o = D && D.obj[SEL]; $('det').hidden = !o; $('dvacio').hidden = !!o; if (!o) return;
   $('dt').textContent = o.t === 't' ? `Árbol de terreno ${o.id}: DAP ${o.dap != null ? fmt(o.dap * 100, 1) + ' cm' : 'sin dato'}, altura ${o.ht != null ? fmt(o.ht, 1) + ' m' : 'sin dato'} · E ${fmt(D.o[0] + o.x, 1)} N ${fmt(D.o[1] + o.y, 1)}` : `Objeto ${o.id}: detección sin árbol de terreno (falso positivo) · E ${fmt(D.o[0] + o.x, 1)} N ${fmt(D.o[1] + o.y, 1)}`;
-  renderCuts(o, ++selTok);
+  const tk = ++selTok; renderCuts(o, tk); renderPerfiles(o, tk);
 }
 function select(k, scroll = true) {
   SEL = k; drawPlan(); detail();
@@ -369,7 +423,8 @@ async function chooseStand(id) {
       const j = await getJSON(`${id}.json`);
       const f = await getBytes(`${id}_fondo.bin`, got => { if (want === id) $('load').textContent = `Cargando el fondo de ${id}: ${fmt(got / 1048576, 1)} MB…`; });
       $('load').textContent = `Preparando ${id}…`; await new Promise(r => setTimeout(r, 20));
-      const d = prepare(j, decodeFondo(f)); d.vars = j.variantes;
+      const d = prepare(j, decodeFondo(f)); d.vars = j.variantes; d.franja = j.franja_m;
+      try { d.perf = await getJSON(`${id}_perfiles.json`); } catch (e) { d.perf = null; }   // sin perfiles la página sigue igual
       // las detecciones y los objetos se indexan por posición de variante (0 tls_raw, 1 tls_l2b, 2 mls)
       d.det = j.variantes.map(v => j.detecciones[v]);
       cache[id] = d;
