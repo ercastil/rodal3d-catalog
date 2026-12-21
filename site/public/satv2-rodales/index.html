@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SegmentAnyTree v2 en los 12 rodales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e6e8ec);--mute:light-dark(#5b616d,#9aa1ad);--rule:light-dark(#dfe2e7,#262b34);--panel:light-dark(#f4f6f8,#161a21);
+--tls:light-dark(#0b4f8a,#5fa4e6);--mls:light-dark(#e8741a,#ff9a45);--uls:light-dark(#c2187a,#ff6fbd);--gnd:light-dark(#10131a,#f4f4f4);--dtm:light-dark(#d00000,#ff4d4d);--dtu:light-dark(#008a3e,#3ddc84);--dtmm:light-dark(#6a00d4,#c08bff);--dtr:light-dark(#007c91,#22e3ff);--acc:light-dark(#c1121f,#ff5a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(18px,2.5vw,32px);padding-inline:max(1.5vw,16px)}
+.wrap{width:100%}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.08;font-weight:600;margin:0 0 8px}
+h2{font-size:clamp(22px,2vw,27px);line-height:1.15;font-weight:600;margin:0}
+h3{font-size:18px;font-weight:600;margin:0}
+p{margin:0}
+.lede{color:var(--mute);max-width:80ch}
+header.band{border-bottom:1px solid var(--rule)}
+.stands{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:16px}
+.stand{font:inherit;text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer}
+.stand b{display:block;font-size:17px}
+.stand span{display:block;font-size:13px;line-height:1.35;color:var(--mute)}
+.stand i{font-style:normal;font-size:12px;color:var(--dtu)}
+.stand.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.stand:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.legend label{display:inline-flex;align-items:center;gap:8px;font-size:14px;min-height:40px;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;cursor:pointer;user-select:none}
+.legend input{margin:0;width:16px;height:16px;accent-color:var(--ink)}
+.legend em{font-style:normal;color:var(--mute)}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block}
+.ln{width:22px;height:3px;display:inline-block;border-radius:2px}
+.sw.tls{background:var(--tls)}.sw.mls{background:var(--mls)}.sw.uls{background:var(--uls)}.sw.gnd{background:var(--gnd)}
+.ln.dtm{background:var(--dtm)}.ln.dtr{background:linear-gradient(90deg,var(--dtr) 0 10px,transparent 10px 12px,var(--dtr) 12px 15px,transparent 15px 17px,var(--dtr) 17px 20px,transparent 20px)}.ln.dtmm{background:linear-gradient(90deg,var(--dtmm) 0 10px,transparent 10px 12px,var(--dtmm) 12px 15px,transparent 15px 17px,var(--dtmm) 17px 20px,transparent 20px)}.ln.dtu{background:linear-gradient(90deg,var(--dtu) 0 10px,transparent 10px 12px,var(--dtu) 12px 15px,transparent 15px 17px,var(--dtu) 17px 20px,transparent 20px)}
+#load{color:var(--mute);min-height:1.5em}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media(min-width:1100px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.view{display:flex;flex-direction:column;gap:8px}
+.cg{display:grid;grid-template-columns:minmax(0,1fr) 34px;column-gap:4px;align-items:start}
+.cg canvas{width:100%;display:block;background:var(--panel);border-radius:4px}
+#cp{cursor:crosshair}
+input[type=range]{accent-color:var(--ink);margin:0}
+input.vr{writing-mode:vertical-lr;direction:rtl;width:34px;height:200px;justify-self:center}
+input.hr{display:block;height:30px;width:100%}
+.axl{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+.axl output{color:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:var(--mute)}
+.ctl output{color:var(--ink);font-variant-numeric:tabular-nums}
+.ctl select{font:inherit;font-size:16px;min-height:40px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);padding:2px 8px}
+.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.chip.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.note{font-size:13px;color:var(--mute)}
+.read{font-size:14px;color:var(--mute);min-height:1.4em}
+.sum{font-size:14px;color:var(--mute);margin-top:4px;min-height:1.4em}
+.sum b{color:var(--ink);font-weight:600}
+footer.band{border-top:1px solid var(--rule)}
+#gate{position:fixed;inset:0;z-index:10;background:var(--bg);display:grid;place-items:center;padding:16px}
+#gate[hidden]{display:none}
+#gate form{width:min(380px,100%);display:grid;gap:12px}
+#gate h1{font-size:30px}
+#gate input,#gate button{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--rule);background:var(--panel);color:var(--ink)}
+#gate button{background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+#gerr{color:var(--acc);min-height:1.5em;margin:0}
+.back{font-size:14px;color:var(--mute)}
+.back a{color:inherit}
+.nhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:34px 0 6px;padding-top:20px;border-top:1px solid var(--rule)}
+.hhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:6px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+@media(min-width:1000px){.frow{grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr)}.fleft{position:sticky;top:10px}}
+.fleft{display:flex;flex-direction:column;gap:10px}
+.fside{display:flex;flex-wrap:wrap;gap:6px 18px}
+.fside select{max-width:100%}
+.fdt{margin:0 0 10px;font-size:17px}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+.fgrid h3{font-size:15px}
+.fempty{border:1px dashed var(--rule);border-radius:8px;padding:24px;color:var(--mute)}
+.heats{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:10px 0 26px}
+@media(min-width:700px){.heats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.heats figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.heats figcaption{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.heats figcaption span{color:var(--mute)}
+.heats canvas{width:100%;aspect-ratio:1;display:block;background:#071b30;border-radius:4px;touch-action:none;cursor:grab}
+.stands{grid-template-columns:repeat(auto-fill,minmax(235px,1fr))}
+.stand em{font-style:normal;color:var(--ink)}
+.msum{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.msum th,.msum td{text-align:left;vertical-align:top;padding:3px 10px;border-bottom:1px solid var(--rule)}
+.msum th{color:var(--mute);font-weight:600}
+.msum td.v{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.msum td.e{color:var(--mute)}
+.msum tr.sec td{background:var(--panel);font-weight:600;color:var(--ink)}
+.slead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 8px}
+.slead label,.slead .ctl{font-size:14px;color:var(--mute)}
+.slead label{display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.slead input[type=checkbox]{margin:0;width:16px;height:16px;accent-color:var(--ink)}
+#pl{cursor:crosshair;background:var(--panel);border-radius:4px;display:block;touch-action:manipulation}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.dgrid canvas{background:var(--panel);border-radius:4px;display:block;max-width:100%}
+.card{border:1px solid var(--rule);border-radius:8px;padding:10px 14px;font-size:14px;background:var(--bg);min-height:120px}
+.card b{font-weight:600}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 0}
+.card dt{color:var(--mute)}.card dd{margin:0;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rule);border-radius:10px;padding:0 8px;margin:0 4px 2px 0;color:var(--ink)}
+.tag.w{border-color:var(--acc);color:var(--acc)}
+.navrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 6px}
+.navrow .ctl{margin:0}
+#lst{position:relative;max-height:200px;overflow:auto;border:1px solid var(--rule);border-radius:8px;font-size:13px}
+#lst button{display:flex;gap:10px;width:100%;text-align:left;font:inherit;font-size:13px;padding:4px 10px;border:0;border-bottom:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;min-height:30px;align-items:center}
+#lst button.sel{background:var(--panel);box-shadow:inset 3px 0 0 var(--acc)}
+#lst button span{color:var(--mute)}
+.sw2{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.what{max-width:95ch;font-size:15px;color:var(--ink)}
+.what p+p{margin-top:8px}
+.keyc{display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:13px;color:var(--mute)}
+@media(min-width:1000px){.fleft{top:8px}}
+</style>
+</head>
+<body>
+<div id="gate"><form id="gform" autocomplete="on">
+<h1>SegmentAnyTree v2</h1>
+<p class="lede">Acceso restringido al equipo del proyecto. Mismo usuario y contraseña que el comparador.</p>
+<label for="gu">Usuario</label><input id="gu" name="username" autocomplete="username" required>
+<label for="gp">Contraseña</label><input id="gp" name="password" type="password" autocomplete="current-password" required>
+<button type="submit" id="gb">Entrar</button>
+<p id="gerr" role="alert"></p>
+</form></div>
+<header class="band">
+<div class="wrap">
+<p class="back"><a href="../">RODAL3D</a> · <a href="../cortes/">Cortes</a></p>
+<h1>SegmentAnyTree v2 en los 12 rodales</h1>
+<p class="lede">Segmentación automática de árboles individuales sobre el MLS de cada rodal. Elija un rodal, revise la planta con cada instancia en su color y recorra las instancias sospechosas.</p>
+<div class="stands" id="stands"></div>
+</div>
+</header>
+<section class="band">
+<div class="wrap">
+<div class="what">
+<p><b>Qué se hizo.</b> Se tomó el MLS de cada rodal y se recortó al polígono (más un margen). Se quitó el suelo y se redujo el sotobosque usando el modelo de terreno combinado (DTM TLS más ULS) y las posiciones de los fustes, de modo que la altura de cada punto es la altura sobre el suelo. Después se corrió SegmentAnyTree v2 (pesos v3) en bloques con solape y se unieron las instancias entre bloques.</p>
+<p><b>Cómo leerlo.</b> No hay una segmentación de referencia, salvo en ruil (F1 0,82 contra el benchmark B). Para los demás rodales la revisión es visual y con indicadores indirectos: si cada fuste TLS cae en su propia instancia, cuántas instancias no tienen fuste, cuántas contienen dos o más, y, donde hay inventario de terreno (alerce, tepa, lawson_01, oregon_01), el emparejamiento con los árboles medidos.</p>
+</div>
+<p id="load" class="sum"></p>
+<p class="sum" id="sum"></p>
+<details open id="dsum"><summary class="nhead" style="cursor:pointer"><h2 style="display:inline">Resumen del rodal</h2> <span class="note">(clic para plegar)</span></summary>
+<table class="msum" id="msum"><thead><tr><th>Medida</th><th>Valor</th><th>Qué significa</th></tr></thead><tbody></tbody></table></details>
+
+<div class="nhead"><h2>Planta e instancias</h2></div>
+<div class="frow">
+<div class="fleft">
+<div class="slead">
+<label><input type="checkbox" id="cF" checked> Fustes TLS (cruces)</label>
+<label><input type="checkbox" id="cT" checked> Árboles de terreno (círculos)</label>
+<label><input type="checkbox" id="cG" checked> Puntos sin instancia (gris)</label>
+<span class="ctl"><label for="fm">Resaltar</label><select id="fm"></select></span>
+</div>
+<canvas id="pl" aria-label="Planta del rodal con los puntos coloreados por instancia; clic para elegir una instancia"></canvas>
+<p class="read" id="rpl"></p>
+<p class="note">Clic en la planta: se elige la instancia del punto más cercano. Los colores se repiten cada 20 instancias, así que dos vecinas pueden tener el mismo color. Barra de escala en la esquina.</p>
+</div>
+<div class="fright">
+<p class="fempty" id="dvacio">Haga clic en la planta o elija una instancia de la lista para ver aquí sus tres vistas.</p>
+<div id="det" hidden>
+<h3 id="dt" class="fdt"></h3>
+<div class="dgrid">
+<div><h3>Planta</h3><canvas id="vp" aria-label="Planta de la instancia elegida"></canvas></div>
+<div class="card" id="card"></div>
+<div><h3>Perfil oeste – este (XZ)</h3><canvas id="vx" aria-label="Perfil XZ"></canvas></div>
+<div><h3>Perfil sur – norte (YZ)</h3><canvas id="vy" aria-label="Perfil YZ"></canvas></div>
+</div>
+<p class="note" style="margin-top:8px">Las tres vistas tienen la misma escala (1:1), centradas en la instancia con 3 m de margen. La instancia va en su color y el resto de los puntos de la ventana en gris tenue. En las vistas verticales, la barra clara es un fuste TLS (hasta 1,3 m) y el triángulo es la altura del árbol de terreno.</p>
+</div>
+<div class="nhead" style="margin-top:20px;padding-top:12px"><h3>Instancias sospechosas</h3></div>
+<div class="navrow"><button class="chip" id="prev" type="button">← Anterior</button><button class="chip" id="next" type="button">Siguiente →</button><span class="ctl" id="lcnt"></span></div>
+<div id="lst" role="listbox" aria-label="Instancias sospechosas"></div>
+<p class="note" style="margin-top:6px">La lista sigue la marca elegida en «Resaltar». Con «Todas» muestra las instancias con cualquier marca, de la más alta a la más baja. Teclas ← y → para recorrerla.</p>
+</div>
+</div>
+</div>
+</section>
+<footer class="band">
+<div class="wrap note">
+<p>Marcas. Sin fuste: ningún fuste TLS tiene a la instancia como mayoritaria en la banda de 1–2 m. Dos o más fustes: la instancia es la mayoritaria de al menos dos fustes (posible fusión). En borde: toca el borde del núcleo de un bloque de predicción, donde la unión entre bloques puede fallar. Baja: altura p99 bajo 2 m. Ancha: ancho de copa sobre 12 m. Ancho de copa: diámetro del círculo con el área convexa de los puntos sobre 2,5 m. Altura: percentil 99 de la altura sobre el suelo. Los puntos de la página están reducidos a un vóxel de unos 8 cm (tope de 1,5 millones por rodal); las métricas se calcularon con la nube completa. Fustes TLS: detector fustes-ram sobre el TLS. Terreno: inventario de campo (Field_dap en cm, Field_ht en m).</p>
+</div>
+</footer>
+<script>
+{
+const R2 = 'https://pub-394184f1266c46d1b234a4b7f925fff2.r2.dev/satv2_rodales';
+// solo en localhost se admite ?data=<url> para probar con datos locales
+const DATA = (['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('data')) || R2;
+let KEY = null;
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const decr = (k, u) => crypto.subtle.decrypt({name: 'AES-GCM', iv: u.subarray(0, 12)}, k, u.subarray(12));
+async function getBytes(name, prog) {
+  const r = await fetch(`${DATA}/${name}.enc`); if (!r.ok) throw new Error(name + ' HTTP ' + r.status);
+  let b;
+  if (prog && r.body && r.body.getReader) {
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; prog(got); }
+    b = new Uint8Array(got); let o = 0; for (const p of parts) { b.set(p, o); o += p.length; }
+  } else b = new Uint8Array(await r.arrayBuffer());
+  return new Uint8Array(await decr(KEY, b));
+}
+const getJSON = async (name, prog) => JSON.parse(new TextDecoder().decode(await getBytes(name, prog)));
+async function deriveKey(user, pass) {
+  const kdf = await (await fetch(DATA + '/kdf.json', {cache: 'no-store'})).json();
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(user + ':' + pass), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: unb64(kdf.salt), iterations: kdf.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, true, ['decrypt']);
+  await decr(k, unb64(kdf.check)); return k;
+}
+const $ = id => document.getElementById(id);
+const $$ = s => document.querySelectorAll(s);
+const fmt = (v, d = 1) => v == null || !isFinite(v) ? '–' : Number(v).toLocaleString('es-CL', {minimumFractionDigits: d, maximumFractionDigits: d});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const cache = {};
+let IDX = [], D = null, want = null, SEL = 0, LIST = [], col = {};
+
+const PAL = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#17becf',
+  '#d37295', '#8cd17d', '#a0cbe8', '#ffbe7d', '#86bcb6', '#d4a6c8', '#fabfd2', '#b6992d', '#499894', '#f1ce63'];
+const palOf = k => PAL[(k * 7) % 20];
+const rgbHex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const rgbOf = c => (c.match(/\d+(\.\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number);
+const MARKS = [['all', 'Todas (sin resaltar)'], ['sf', 'Sin fuste'], ['mf', 'Dos o más fustes'], ['borde', 'En borde de bloque'], ['baja', 'Bajas'], ['ancha', 'Anchas']];
+const MLAB = {sf: 'sin fuste', mf: '≥2 fustes', borde: 'en borde', baja: 'baja', ancha: 'ancha'};
+const anyMark = t => t.sf || t.mf || t.borde || t.baja || t.ancha;
+const hasMark = (t, m) => m === 'all' ? true : !!t[m];
+
+function readColors() {
+  const cs = getComputedStyle($('pl'));
+  col.panel = cs.backgroundColor; col.ink = getComputedStyle(document.body).color;
+  col.mute = getComputedStyle($('load')).color; col.acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#ff5a63';
+  const t = document.createElement('i'); t.style.color = 'var(--acc)'; document.body.appendChild(t); col.acc = getComputedStyle(t).color; t.remove();
+}
+
+// ---------- datos ----------
+function decode(j, u8) {
+  const n = Math.floor(u8.length / 9), dv = new DataView(u8.buffer, u8.byteOffset, n * 9);
+  const X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n), I = new Uint16Array(n);
+  for (let i = 0; i < n; i++) { const o = i * 9; X[i] = dv.getInt16(o, true) / 100; Y[i] = dv.getInt16(o + 2, true) / 100; Z[i] = dv.getInt16(o + 4, true) / 100; I[i] = dv.getUint16(o + 6, true); }
+  const d = {id: j.stand, o: j.origen, W: j.ancho, H: j.alto, poly: j.poligono, m: j.metricas, n, X, Y, Z, I, inst: [], byK: {}, fus: j.fustes || [], terr: j.terreno, vox: j.voxel_m};
+  for (const t of j.instancias) { d.inst.push(t); d.byK[t.k] = t; }
+  // orden por altura (para pintar lo alto encima) y grupos por instancia
+  let zmin = 1e9, zmax = -1e9; for (let i = 0; i < n; i++) { if (Z[i] < zmin) zmin = Z[i]; if (Z[i] > zmax) zmax = Z[i]; }
+  const nb = Math.min(20000, Math.round((zmax - zmin) * 100) + 2), cnt = new Uint32Array(nb + 1);
+  const bz = i => Math.min(nb - 1, Math.round((Z[i] - zmin) * 100));
+  for (let i = 0; i < n; i++) cnt[bz(i) + 1]++;
+  for (let b = 0; b < nb; b++) cnt[b + 1] += cnt[b];
+  const ord = new Uint32Array(n); for (let i = 0; i < n; i++) ord[cnt[bz(i)]++] = i;
+  d.ord = ord;
+  let kmax = 0; for (let i = 0; i < n; i++) if (I[i] > kmax) kmax = I[i];
+  const st = new Uint32Array(kmax + 2); for (let i = 0; i < n; i++) st[I[i] + 1]++;
+  for (let k = 0; k <= kmax; k++) st[k + 1] += st[k];
+  const pos = st.slice(), grp = new Uint32Array(n); for (let i = 0; i < n; i++) grp[pos[I[i]]++] = i;
+  d.gst = st; d.grp = grp; d.kmax = kmax;
+  return d;
+}
+const groupOf = k => k <= D.kmax ? D.grp.subarray(D.gst[k], D.gst[k + 1]) : new Uint32Array(0);
+
+// ---------- planta ----------
+function setupCanvas(cv, wcss, hcss) {
+  const dpr = window.devicePixelRatio || 1;
+  cv.style.width = wcss + 'px'; cv.style.height = hcss + 'px'; cv.width = Math.round(wcss * dpr); cv.height = Math.round(hcss * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, wcss, hcss); return [g, dpr];
+}
+function scaleBar(g, s, x, y) {
+  let m = 0.1; for (const c of [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50]) if (c * s <= 110) m = c;
+  g.strokeStyle = col.ink; g.fillStyle = col.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + m * s, y); g.stroke();
+  g.font = '13px Literata, Georgia, serif'; g.fillText(m < 1 ? fmt(m * 100, 0) + ' cm' : fmt(m, 0) + ' m', x, y - 6);
+}
+let base = null;   // {key, canvas} plano de puntos ya pintado
+const PV = {};     // geometría de la planta
+function layoutPlan() {
+  const cv = $('pl'), par = cv.parentElement, availW = Math.max(240, par.clientWidth);
+  const maxH = Math.max(320, innerHeight - 170);
+  const w = Math.min(availW, maxH * D.W / D.H), h = w * D.H / D.W;
+  Object.assign(PV, {w, h, s: w / D.W});
+  return [w, h];
+}
+function baseKey() { return [PV.w | 0, PV.h | 0, devicePixelRatio, $('fm').value, $('cG').checked, D.id].join('|'); }
+function renderBase() {
+  const dpr = devicePixelRatio || 1, wd = Math.round(PV.w * dpr), hd = Math.round(PV.h * dpr), sd = PV.s * dpr;
+  const img = new ImageData(wd, hd), u32 = new Uint32Array(img.data.buffer);
+  const bg = rgbOf(col.panel), mode = $('fm').value, showG = $('cG').checked;
+  const pk = c => (255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0];
+  const gray = pk([128, 128, 138]);
+  const full = [], dim = [];
+  for (let k = 0; k <= D.kmax; k++) {
+    const c = rgbHex(palOf(k)); full[k] = pk(c);
+    dim[k] = pk(c.map((v, q) => Math.round(v * 0.28 + bg[q] * 0.72)));
+  }
+  const r = Math.max(1, Math.round(0.08 * sd * 1.15));
+  const lvl = new Uint8Array(D.kmax + 1);
+  for (const t of D.inst) lvl[t.k] = hasMark(t, mode) ? 2 : 1;
+  for (let pass = 0; pass < 3; pass++) {
+    if (pass === 0 && !showG) continue;
+    for (let q = 0; q < D.n; q++) {
+      const i = D.ord[q], k = D.I[i], L = k === 0 ? 0 : (lvl[k] || 1);
+      if (L !== pass) continue;
+      const px = Math.round(D.X[i] * sd), py = Math.round(hd - D.Y[i] * sd), c = pass === 0 ? gray : pass === 1 ? dim[k] : full[k];
+      for (let a = 0; a < r; a++) { const yy = py - a; if (yy < 0 || yy >= hd) continue;
+        for (let b = 0; b < r; b++) { const xx = px + b; if (xx >= 0 && xx < wd) u32[yy * wd + xx] = c; } }
+    }
+  }
+  const oc = document.createElement('canvas'); oc.width = wd; oc.height = hd; oc.getContext('2d').putImageData(img, 0, 0);
+  base = {key: baseKey(), canvas: oc};
+}
+function drawPlan() {
+  if (!D) return;
+  layoutPlan();
+  const cv = $('pl'), [g] = setupCanvas(cv, PV.w, PV.h), s = PV.s, H = D.H;
+  if (!base || base.key !== baseKey()) renderBase();
+  g.drawImage(base.canvas, 0, 0, PV.w, PV.h);
+  const P = (x, y) => [x * s, (H - y) * s];
+  g.strokeStyle = col.ink; g.lineWidth = 1.2; g.globalAlpha = 0.8;
+  for (const ring of D.poly) { g.beginPath(); ring.forEach(([x, y], q) => { const [px, py] = P(x, y); q ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); }
+  g.globalAlpha = 1;
+  if ($('cT').checked && D.terr) for (const [x, y, d] of D.terr) {
+    const [px, py] = P(x, y); g.beginPath(); g.arc(px, py, Math.max(4, (d || 0.2) / 2 * s), 0, 7);
+    g.strokeStyle = col.panel; g.lineWidth = 4; g.stroke(); g.strokeStyle = col.acc; g.lineWidth = 2; g.stroke();
+  }
+  if ($('cF').checked) { g.beginPath(); for (const f of D.fus) { const [px, py] = P(f[0], f[1]); g.moveTo(px - 4, py); g.lineTo(px + 4, py); g.moveTo(px, py - 4); g.lineTo(px, py + 4); }
+    g.strokeStyle = col.panel; g.lineWidth = 4.5; g.stroke(); g.strokeStyle = col.ink; g.lineWidth = 1.8; g.stroke(); }
+  const t = D.byK[SEL];
+  if (t) {   // instancia elegida: contorno claro en sus puntos y un anillo
+    const idx = groupOf(SEL), rr = 1.7; g.fillStyle = col.ink; g.globalAlpha = 0.9;
+    for (let q = 0; q < idx.length; q += 1) { const i = idx[q]; g.fillRect(D.X[i] * s - rr, (H - D.Y[i]) * s - rr, 2 * rr, 2 * rr); }
+    g.fillStyle = palOf(SEL); g.globalAlpha = 1; const r2 = 1.0;
+    for (let q = 0; q < idx.length; q++) { const i = idx[q]; g.fillRect(D.X[i] * s - r2, (H - D.Y[i]) * s - r2, 2 * r2, 2 * r2); }
+    if (t.x != null) { const [px, py] = P(t.x, t.y); g.beginPath(); g.arc(px, py, Math.max(14, t.w / 2 * s + 6), 0, 7); g.strokeStyle = col.panel; g.lineWidth = 6; g.stroke(); g.strokeStyle = col.acc; g.lineWidth = 3; g.stroke(); }
+  }
+  scaleBar(g, s, 12, PV.h - 12);
+  const nI = D.inst.length, nm = $('fm').value === 'all' ? nI : D.inst.filter(t => hasMark(t, $('fm').value)).length;
+  $('rpl').textContent = `${D.n.toLocaleString('es-CL')} puntos dibujados (vóxel de ${fmt(D.vox * 100, 0)} cm), ${nI.toLocaleString('es-CL')} instancias` + ($('fm').value === 'all' ? '.' : `; ${nm.toLocaleString('es-CL')} con la marca elegida.`);
+}
+function pick(x, y) {
+  let best = 0, bs = 1e9, lim = Math.pow(40 / PV.s, 2);
+  for (let i = 0; i < D.n; i++) {
+    const k = D.I[i]; if (!k) continue;
+    const dx = D.X[i] - x, dy = D.Y[i] - y, d2 = dx * dx + dy * dy; if (d2 > lim) continue;
+    const sc = d2 - 2e-4 * D.Z[i]; if (sc < bs) { bs = sc; best = k; }
+  }
+  return best;
+}
+
+// ---------- detalle ----------
+function nearestTerr(t) {
+  if (!D.terr || t.x == null) return null;
+  let b = null, bd = 1e9; for (const q of D.terr) { const d = Math.hypot(q[0] - t.x, q[1] - t.y); if (d < bd) { bd = d; b = q; } }
+  return b ? {q: b, d: bd} : null;
+}
+function cardHTML(t) {
+  const fs = D.fus.filter(f => f[3] === t.k);
+  const tags = Object.keys(MLAB).filter(m => t[m]).map(m => `<span class="tag w">${MLAB[m]}</span>`).join('') || '<span class="tag">sin marcas</span>';
+  let s = `<b><span class="sw2" style="background:${palOf(t.k)}"></span> Instancia ${t.id}</b> <span class="note">(índice ${t.k})</span><div style="margin:6px 0">${tags}</div><dl>` +
+    `<dt>Altura (p99)</dt><dd>${fmt(t.h, 1)} m</dd><dt>Ancho de copa</dt><dd>${fmt(t.w, 1)} m</dd><dt>Puntos</dt><dd>${t.n.toLocaleString('es-CL')}</dd>` +
+    `<dt>Fustes que contiene</dt><dd>${fs.length ? fs.map(f => f[2] ? fmt(f[2] * 100, 0) + ' cm' : 'sin DAP').join(', ') : 'ninguno'}</dd>` +
+    (t.x != null ? `<dt>Base</dt><dd>E ${fmt(D.o[0] + t.x, 1)} · N ${fmt(D.o[1] + t.y, 1)}</dd>` : '');
+  const nt = nearestTerr(t);
+  if (nt) s += `<dt>Árbol de terreno más cercano</dt><dd>a ${fmt(nt.d, 1)} m: DAP ${nt.q[2] != null ? fmt(nt.q[2] * 100, 0) + ' cm' : '–'}, altura ${nt.q[3] != null ? fmt(nt.q[3], 1) + ' m' : '–'}` +
+    (nt.q[3] != null ? ` (instancia ${t.h - nt.q[3] >= 0 ? '+' : '−'}${fmt(Math.abs(t.h - nt.q[3]), 1)} m)` : '') + `</dd>`;
+  return s + '</dl>';
+}
+function detail() {
+  const t = D && D.byK[SEL]; $('det').hidden = !t; $('dvacio').hidden = !!t;
+  if (!t) return;
+  const idx = groupOf(SEL);
+  if (!idx.length) { $('dt').textContent = `Instancia ${t.id}: sin puntos en la nube dibujada`; $('card').innerHTML = cardHTML(t); return; }
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (const i of idx) { const x = D.X[i], y = D.Y[i], z = D.Z[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+  const M = 3; x0 -= M; x1 += M; y0 -= M; y1 += M; z0 = Math.max(-0.5, z0 - M); z1 += M;
+  const ew = x1 - x0, eh = y1 - y0, ez = z1 - z0;
+  const colW = Math.max(150, ($('det').clientWidth - 14) / 2 - 2);
+  const s = Math.min(colW / Math.max(ew, eh), 560 / ez, 60);
+  // puntos de otras instancias en la ventana
+  const oth = []; for (let i = 0; i < D.n; i++) { if (D.I[i] === SEL) continue; const x = D.X[i]; if (x < x0 || x > x1) continue; const y = D.Y[i]; if (y < y0 || y > y1) continue; if (D.Z[i] > z1 || D.Z[i] < z0) continue; oth.push(i); }
+  const r = Math.max(1.3, 0.08 * s + 0.4), c = palOf(SEL);
+  const lst = [...(D.fus || [])].filter(f => f[0] >= x0 && f[0] <= x1 && f[1] >= y0 && f[1] <= y1);
+  const tl = (D.terr || []).filter(q => q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1);
+  const draw = (cv, wm, hm, U, V, ua, va, vmin, mode) => {
+    const [g] = setupCanvas(cv, wm * s, hm * s), Hh = hm * s;
+    const P = (u, v) => [(u - ua) * s, mode === 'p' ? Hh - (v - va) * s : Hh - (v - va) * s];
+    if (mode !== 'p') {
+      g.strokeStyle = col.mute; g.fillStyle = col.mute; g.lineWidth = 1; g.font = '12px Literata, Georgia, serif';
+      for (let z = Math.ceil(va / 5) * 5; z <= va + hm; z += 5) { const yy = Hh - (z - va) * s; g.globalAlpha = z === 0 ? 0.7 : 0.25; g.beginPath(); g.moveTo(0, yy); g.lineTo(wm * s, yy); g.stroke(); g.globalAlpha = 1; g.fillText(fmt(z, 0) + ' m', 3, yy - 3); }
+    }
+    g.fillStyle = col.mute; g.globalAlpha = 0.45;
+    for (const i of oth) { const [px, py] = P(U[i], V[i]); g.fillRect(px - r / 2, py - r / 2, r, r); }
+    g.globalAlpha = 1; g.fillStyle = c;
+    for (const i of idx) { const [px, py] = P(U[i], V[i]); g.fillRect(px - r / 2, py - r / 2, r, r); }
+    // fustes TLS y árboles de terreno
+    if (mode === 'p') {
+      g.beginPath(); for (const f of lst) { const [px, py] = P(f[0], f[1]); g.moveTo(px - 5, py); g.lineTo(px + 5, py); g.moveTo(px, py - 5); g.lineTo(px, py + 5); }
+      g.strokeStyle = col.panel; g.lineWidth = 4.5; g.stroke(); g.strokeStyle = col.ink; g.lineWidth = 1.8; g.stroke();
+      for (const q of tl) { const [px, py] = P(q[0], q[1]); g.beginPath(); g.arc(px, py, Math.max(4, (q[2] || 0.2) / 2 * s), 0, 7); g.strokeStyle = col.panel; g.lineWidth = 4; g.stroke(); g.strokeStyle = col.acc; g.lineWidth = 2; g.stroke(); }
+    } else {
+      const ax = mode === 'x' ? 0 : 1;
+      g.lineWidth = 3; g.strokeStyle = col.ink; g.globalAlpha = 0.7;
+      for (const f of lst) { const u = f[ax], [px, py] = P(u, 0), [, py2] = P(u, 1.3); g.beginPath(); g.moveTo(px, py); g.lineTo(px, py2); g.stroke(); }
+      g.globalAlpha = 1; g.fillStyle = col.acc;
+      for (const q of tl) if (q[3] != null) { const [px, py] = P(q[ax], q[3]); g.beginPath(); g.moveTo(px, py + 1); g.lineTo(px - 6, py - 10); g.lineTo(px + 6, py - 10); g.closePath(); g.fill(); }
+    }
+    scaleBar(g, s, 10, Hh - 10);
+  };
+  const [cpx, cpy] = [$('vp'), 0];
+  draw($('vp'), ew, eh, D.X, D.Y, x0, y0, 0, 'p');
+  draw($('vx'), ew, ez, D.X, D.Z, x0, z0, 0, 'x');
+  draw($('vy'), eh, ez, D.Y, D.Z, y0, z0, 0, 'y');
+  $('dt').textContent = `Instancia ${t.id}: altura ${fmt(t.h, 1)} m, ${t.n.toLocaleString('es-CL')} puntos (ventana de ${fmt(ew, 0)} × ${fmt(eh, 0)} m)`;
+  $('card').innerHTML = cardHTML(t);
+}
+function select(k, scroll = true) {
+  SEL = k; drawPlan(); detail();
+  for (const b of $$('#lst button')) b.classList.toggle('sel', +b.dataset.k === k);
+  const b = document.querySelector(`#lst button[data-k="${k}"]`), L = $('lst');
+  if (b && scroll) { if (b.offsetTop < L.scrollTop) L.scrollTop = b.offsetTop; else if (b.offsetTop + b.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = b.offsetTop + b.offsetHeight - L.clientHeight; }
+  const p = LIST.findIndex(t => t.k === k); $('lcnt').textContent = LIST.length ? (p >= 0 ? `${p + 1} de ${LIST.length.toLocaleString('es-CL')}` : `fuera de la lista (${LIST.length.toLocaleString('es-CL')})`) : '';
+}
+function buildList() {
+  const m = $('fm').value;
+  LIST = D.inst.filter(t => m === 'all' ? anyMark(t) : t[m]).sort((a, b) => m === 'mf' ? b.nf - a.nf || b.h - a.h : b.h - a.h);
+  const show = LIST.slice(0, 600);
+  $('lst').innerHTML = show.map(t => `<button type="button" data-k="${t.k}"><span class="sw2" style="background:${palOf(t.k)}"></span><b>${t.id}</b><span>${fmt(t.h, 1)} m · ${t.n.toLocaleString('es-CL')} pts · ${Object.keys(MLAB).filter(q => t[q]).map(q => MLAB[q]).join(', ')}</span></button>`).join('') +
+    (LIST.length > show.length ? `<div class="note" style="padding:6px 10px">Se muestran las primeras ${show.length} de ${LIST.length.toLocaleString('es-CL')}; siga con «Siguiente».</div>` : '');
+  for (const b of $$('#lst button')) b.addEventListener('click', () => select(+b.dataset.k, false));
+  $('lcnt').textContent = LIST.length ? `${LIST.length.toLocaleString('es-CL')} instancias` : 'ninguna instancia con esta marca';
+}
+function step(d) {
+  if (!LIST.length) return;
+  let p = LIST.findIndex(t => t.k === SEL); p = p < 0 ? (d > 0 ? 0 : LIST.length - 1) : (p + d + LIST.length) % LIST.length;
+  select(LIST[p].k);
+}
+
+// ---------- resumen ----------
+function summaryRows(m) {
+  const f = m.fustes || {}, ins = m.instancias || {}, t = m.terreno, b = m.bordes, ej = m.eval_justa_B, ev = m.eval_its, R = [];
+  const sec = s => R.push([s]); const row = (a, v, e) => R.push([a, v, e]);
+  const pc = v => v == null ? '–' : fmt(v, 0) + ' %', nn = v => v == null ? '–' : Number(v).toLocaleString('es-CL');
+  sec('Nube y instancias');
+  row('Puntos analizados', nn(m.n_puntos), 'Puntos del MLS filtrado que entraron a SegmentAnyTree.');
+  row('Instancias', nn(m.n_instancias), 'Árboles (o trozos de árbol) que el modelo separó.');
+  row('Altura mediana', ins.altura_max_mediana_m == null ? '–' : fmt(ins.altura_max_mediana_m, 1) + ' m', 'Altura típica de una instancia (percentil 99 de sus puntos).');
+  row('Ancho de copa mediano', ins.ancho_copa_mediana_m == null ? '–' : fmt(ins.ancho_copa_mediana_m, 1) + ' m', 'Diámetro típico de la copa en planta.');
+  row('Puntos por instancia (mediana)', nn(ins.puntos_mediana), 'Instancias con muy pocos puntos suelen ser restos.');
+  row('Instancias bajas', nn(ins.n_bajas), 'Altura bajo 2 m: probablemente arbustos o restos de sotobosque.');
+  row('Instancias anchas', nn(ins.n_anchas), 'Copa de más de 12 m: probable fusión de varios árboles.');
+  row('Puntos sobre 2,5 m con instancia', pc(m.pct_puntos_altos_con_instancia), 'Qué parte de la copa quedó asignada a algún árbol. Cuanto más alto, menos copa sin asignar.');
+  sec('Fustes TLS contra instancias');
+  row('Fustes TLS', nn(f.n_fustes), 'Troncos detectados en el TLS que sirven de referencia.');
+  row('Fustes con instancia propia', pc(f.pct_fustes_con_instancia_propia), 'El fuste cae en una instancia que ningún otro fuste comparte. Es la medida principal: 100 % sería un árbol por fuste.');
+  row('Fustes sin instancia', nn(f.fustes_sin_instancia), 'Ningún punto de instancia cerca del fuste: árbol que el modelo no vio.');
+  row('Fustes en instancia compartida', nn(f.fustes_en_instancia_compartida), 'Varios fustes dentro de una misma instancia: árboles fusionados.');
+  row('Instancias con 2 o más fustes', nn(f.instancias_con_2_o_mas_fustes), 'Cuántas instancias son esas fusiones.');
+  row('Fustes con varias instancias cerca', nn(f.fustes_con_varias_instancias_cerca), 'El tronco queda repartido entre instancias: árbol partido.');
+  row('Instancias altas sin fuste', nn(f.instancias_sin_fuste_altas), 'Más de 5 m de altura y sin fuste TLS: copa suelta, árbol sin tronco detectado o instancia inventada.');
+  row('Instancias bajas sin fuste', nn(f.instancias_sin_fuste_bajas), 'Hasta 5 m y sin fuste: casi siempre sotobosque.');
+  if (t && !t.error) {
+    sec('Inventario de terreno');
+    row('Árboles de terreno', nn(t.n_terreno), 'Árboles medidos en campo dentro del polígono.');
+    row('F1 contra terreno', fmt(t.F1, 2), 'Acuerdo entre la base de cada instancia y los árboles medidos (a menos de 2 m). 1 es perfecto. Cuenta sobre todo el hallazgo de árboles, no el contorno de la copa.');
+    row('Aciertos / sobrantes / faltantes', `${nn(t.TP)} / ${nn(t.FP)} / ${nn(t.FN)}`, 'Instancias emparejadas con un árbol medido; instancias sin árbol medido; árboles medidos sin instancia.');
+    row('Sesgo de altura', t.sesgo_altura_m == null ? '–' : fmt(t.sesgo_altura_m, 1) + ' m', 'Altura de la instancia menos altura medida, en los pares. Negativo: el modelo queda más bajo.');
+    row('Error de altura (RMSE)', t.rmse_altura_m == null ? '–' : fmt(t.rmse_altura_m, 1) + ' m', 'Error típico de la altura en los pares.');
+  }
+  if (b) {
+    sec('Unión entre bloques');
+    row('Bloques', nn(b.n_bloques), 'El rodal se predijo en bloques con solape y luego se unieron.');
+    row('Uniones hechas', nn(b.uniones_hechas), 'Instancias de bloques vecinos que se reconocieron como el mismo árbol.');
+    row('Instancias en borde de bloque', nn(b.instancias_en_borde_de_nucleo), 'Tocan el borde de un bloque: las más expuestas a quedar cortadas.');
+    row('Instancias en 2 o más núcleos', nn(b.instancias_en_2_o_mas_nucleos), 'Cruzan de un bloque a otro.');
+  }
+  if (ej || (ev && !ev.error)) {
+    sec('Contra segmentación de referencia (solo ruil)');
+    const e = ej || ev;
+    row(ej ? 'F1 contra benchmark B' : 'F1 contra referencia', fmt(e.F1, 2), 'Árboles de la referencia que el modelo reproduce con IoU de 0,5 o más. 1 es perfecto.');
+    if (e.precision != null) row('Precisión', fmt(e.precision, 2), 'De las instancias predichas, cuántas corresponden a un árbol de la referencia.');
+    if (e.recall != null) row('Recall', fmt(e.recall, 2), 'De los árboles de la referencia, cuántos fueron encontrados.');
+  }
+  return R;
+}
+function fillSummary() {
+  const m = D.m, rows = summaryRows(m);
+  document.querySelector('#msum tbody').innerHTML = rows.map(r => r.length === 1 ? `<tr class="sec"><td colspan="3">${esc(r[0])}</td></tr>` : `<tr><td>${esc(r[0])}</td><td class="v">${esc(r[1])}</td><td class="e">${esc(r[2])}</td></tr>`).join('');
+  const e = IDX.find(s => s.id === D.id) || {};
+  $('sum').innerHTML = `<b>${esc(D.id)}</b>: ${D.inst.length.toLocaleString('es-CL')} instancias, ${D.fus.length.toLocaleString('es-CL')} fustes TLS` + (D.terr ? `, ${D.terr.length.toLocaleString('es-CL')} árboles de terreno.` : '; sin inventario de terreno.') +
+    (e.f1_bench != null ? ` F1 contra el benchmark: ${fmt(e.f1_bench, 2)}.` : ' Sin segmentación de referencia.');
+}
+
+async function chooseStand(id) {
+  want = id;
+  for (const b of $$('.stand')) b.classList.toggle('sel', b.dataset.id === id);
+  try { if (location.hash !== '#' + id) location.hash = id; } catch (e) {}
+  try {
+    if (!cache[id]) {
+      $('load').textContent = `Cargando ${id}…`;
+      const j = await getJSON(`${id}.json`);
+      const u8 = await getBytes(`${id}_pts.bin`, got => { if (want === id) $('load').textContent = `Cargando los puntos de ${id}: ${fmt(got / 1048576, 1)} MB…`; });
+      $('load').textContent = `Preparando ${id}…`; await new Promise(r => setTimeout(r, 20));
+      cache[id] = decode(j, u8);
+    }
+  } catch (err) { if (want === id) $('load').textContent = `No se pudieron cargar los datos de ${id} (${err.message}).`; return; }
+  if (want !== id) return;
+  D = cache[id]; $('load').textContent = ''; base = null;
+  $('cT').parentElement.hidden = !D.terr;
+  fillSummary(); buildList();
+  const first = LIST.length ? LIST[0].k : (D.inst[0] ? D.inst[0].k : 0);
+  select(first, true);
+}
+
+async function start() {
+  readColors();
+  IDX = await getJSON('indice.json');
+  $('stands').innerHTML = IDX.map(s => {
+    const l2 = s.f1_bench != null ? `F1 contra benchmark B <em>${fmt(s.f1_bench, 2)}</em>` : s.f1_terreno != null ? `F1 contra terreno <em>${fmt(s.f1_terreno, 2)}</em>` : 'sin referencia';
+    return `<button class="stand" type="button" data-id="${esc(s.id)}"><b>${esc(s.id)}</b><span>Fustes con instancia propia <em>${s.pct_fustes_propia == null ? '–' : fmt(s.pct_fustes_propia, 0) + ' %'}</em></span><span>${s.n_instancias == null ? '–' : s.n_instancias.toLocaleString('es-CL')} instancias</span><span>${l2}</span></button>`;
+  }).join('');
+  for (const b of $$('.stand')) b.addEventListener('click', () => chooseStand(b.dataset.id));
+  $('fm').innerHTML = MARKS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  $('fm').addEventListener('change', () => { if (!D) return; buildList(); select(LIST.length ? LIST[0].k : SEL, true); });
+  for (const id of ['cF', 'cT', 'cG']) $(id).addEventListener('input', () => { if (D) drawPlan(); });
+  $('pl').addEventListener('click', ev => {
+    if (!D) return; const rc = $('pl').getBoundingClientRect(), x = (ev.clientX - rc.left) / PV.s, y = D.H - (ev.clientY - rc.top) / PV.s;
+    const k = pick(x, y); if (k) select(k);
+  });
+  $('prev').addEventListener('click', () => step(-1)); $('next').addEventListener('click', () => step(1));
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); });
+  let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (D) { drawPlan(); detail(); } }, 120); }).observe($('pl').parentElement);
+  const re = () => { readColors(); base = null; if (D) { drawPlan(); detail(); } };
+  new MutationObserver(re).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', re);
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (IDX.some(s => s.id === id) && id !== want) chooseStand(id); });
+  const h = location.hash.slice(1);
+  chooseStand(IDX.some(s => s.id === h) ? h : IDX[0].id);
+}
+const report = m => { $('load').textContent = 'Error en la página: ' + m; };
+window.addEventListener('error', e => report(e.message));
+window.addEventListener('unhandledrejection', e => report(e.reason && e.reason.message || e.reason));
+function go() { $('gate').hidden = true; start().catch(err => report(err.message)); }
+$('gform').addEventListener('submit', async e => {
+  e.preventDefault(); $('gb').disabled = true; $('gerr').textContent = 'Verificando…';
+  try {
+    KEY = await deriveKey($('gu').value.trim(), $('gp').value);
+    try { sessionStorage.setItem('cmpk', btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw', KEY))))); } catch (_) {}
+    $('gerr').textContent = ''; go();
+  } catch (_) { $('gerr').textContent = 'Usuario o contraseña incorrectos.'; } finally { $('gb').disabled = false; }
+});
+(async () => { try { const s = sessionStorage.getItem('cmpk'); if (s) { KEY = await crypto.subtle.importKey('raw', unb64(s), 'AES-GCM', false, ['decrypt']); go(); } } catch (_) {} })();
+}
+</script>
+</body>
+</html>
