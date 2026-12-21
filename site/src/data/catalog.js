@@ -35,6 +35,8 @@ export const tlsArchiveDirByStandId = {
   nativo_01: "nativo_01",
   experimento: "experimento",
   rauli_02: "rauli_02",
+  rauli_01: "rauli_01",
+  nativo_02: "nativo_02",
 };
 
 function driveFile(id) {
@@ -176,6 +178,32 @@ export const tlsArchiveDrive = {
     L2Cn: driveFile("1mt4vCLnZYcY3zb3SMPHys8PrgM0hQgil"),
     polygons: driveFolder("1--UKJ89czFU2rO2IBZHVOjzHyvOLaAwp"),
   },
+  rauli_01: {
+    RAW: driveFile("1Ygj652wPgAcF-BGij_JMjiRE6maSOynQ"),
+    CLIP: driveFile("12ngmmpyE7y5pzeylSqd75ST8quFtws89"),
+    L1: driveFile("1HUzPLWYb45ms5gES0GYi1ppaPqKEUZPI"),
+    L1n: driveFile("1YXhDH5dwbt9mmhkzQ_nSKDytMpVybqOZ"),
+    L2A: driveFile("1N5jOwY01tic2nbceSe62pB-VBfyl9aST"),
+    L2An: driveFile("1gR4AhU4oEO5KPlI5laSrnZa_FwIiu1aq"),
+    L2B: driveFile("1mce4VbND3bRVGHdJwwS_E1XTEP6DVnqt"),
+    L2Bn: driveFile("1gFV9aM9pVkfZLKiOsiS-xMo1MWmJqzio"),
+    L2C: driveFile("11QZRLRN6dlzHEFZt0vQj4vp3TcjeBvS4"),
+    L2Cn: driveFile("1ImNveaBDkxbdPyGd3iZsGfP74mt_kwQw"),
+    polygons: driveFolder("1A7pZT_G6z6Q8LvV0EgqwH8otoyj7TMgX"),
+  },
+  nativo_02: {
+    RAW: driveFile("1QOUHIpH3Fcac5MWEMnfI8Sr--XuQEfws"),
+    CLIP: driveFile("1nMiOg8NmP8G-GWWnbi5txZ4rYKJ5ck9q"),
+    L1: driveFile("1MRsjdIzTzzIbWFX7H4v6gcmfNIeDZriE"),
+    L1n: driveFile("14fEHgt9N4mkta37gzMdzcvvYNTv6JKKi"),
+    L2A: driveFile("1-vRzRgPx3wxoBRSoY0JaVnZbQkR5hINp"),
+    L2An: driveFile("13584ECm-XniMcHMHlkWZVhcU8YFcirur"),
+    L2B: driveFile("1NuESH60ncch5okcFnzj3DEtQBWRVN4Ht"),
+    L2Bn: driveFile("1j_ITJFPw9au5Xe-e2H8l2SK9s50BkwDz"),
+    L2C: driveFile("1RJfDGbfLpTyG_cNAI6a9X9rFQoSqRdLE"),
+    L2Cn: driveFile("10m9RXZPYukKPW55NZjayBZhx_jAEMqnm"),
+    polygons: driveFolder("1hCKXcB1hNGpTTBNE5MDvanH1Ch0IwYdy"),
+  },
 };
 
 /** MLS products registered to the TLS cloud. */
@@ -232,6 +260,16 @@ export const mlsArchiveDrive = {
     CLIP: driveFile("1TOlouPTHlR9i-JvvlxJEbraXlT8YA-XH"),
     CLIPn: driveFile("1Fujz7tZN6mqkVZnSlwlF00fYUVtiwjJu"),
   },
+  rauli_01: {
+    REG: driveFile("1zM6HGWMPXaXlW7DoJ2J8xo-LusEjkpII"),
+    CLIP: driveFile("10d93QyqtTa6xWoPPHSPfAGBAShgliXZl"),
+    CLIPn: driveFile("1pxYkY_ffgBl4jIEnwtc6MRIyI7btmsij"),
+  },
+  rauli_02: {
+    REG: driveFile("1CPRHyZJbUUx49w4snDJC31-Jj-uxVqaZ"),
+    CLIP: driveFile("19oOo8QgqG5wJT3zFSS0dM3u_xuB8dyYx"),
+    CLIPn: driveFile("1u32kij4yviZnbN4TxIijlyRMg63S6oVi"),
+  },
 };
 export const mlsArchiveSizes = {
   ruil: { REG: "761M", CLIP: "375M", CLIPn: "379M" },
@@ -243,6 +281,8 @@ export const mlsArchiveSizes = {
   lawson_02: { REG: "363M", CLIP: "211M", CLIPn: "214M" },
   nativo_01: { REG: "528M", CLIP: "328M", CLIPn: "331M" },
   experimento: { REG: "1.9G", CLIP: "508M", CLIPn: "512M" },
+  rauli_01: { REG: "379M", CLIP: "190M", CLIPn: "193M" },
+  rauli_02: { REG: "478M", CLIP: "271M", CLIPn: "275M" },
 };
 
 export function mlsArchiveHref(standId, code) {
@@ -308,6 +348,12 @@ export const tlsArchiveSizes = {
   },
   rauli_02: {
     RAW: "12.8G", CLIP: "13.9G", L1: "1.8G", L1n: "1.9G", L2A: "444M", L2An: "456M", L2B: "420M", L2Bn: "430M", L2C: "426M", L2Cn: "436M", polygons: "96K",
+  },
+  rauli_01: {
+    RAW: "7.2G", CLIP: "6.0G", L1: "886M", L1n: "903M", L2A: "215M", L2An: "219M", L2B: "200M", L2Bn: "204M", L2C: "201M", L2Cn: "204M", polygons: "96K",
+  },
+  nativo_02: {
+    RAW: "13G", CLIP: "14G", L1: "1.8G", L1n: "1.9G", L2A: "445M", L2An: "453M", L2B: "411M", L2Bn: "418M", L2C: "422M", L2Cn: "430M", polygons: "96K",
   },
 };
 
@@ -428,6 +474,11 @@ export const ulsArchiveProducts = [
 
 /** Same shape as mlsArchiveDrive: { standId: { code: driveFile(id) } }. */
 export const ulsArchiveDrive = {
+  rauli_02: {
+    REG: driveFile("1V_Csn-8xb1OJNAmRpGehK5sV1SjAk4Sb"),
+    CLIP: driveFile("1s_OOWscSdVBadrwWQMhT603YP96wo9_e"),
+    CLIPn: driveFile("1IepbZipzmsrf9gl4f3u-g6c9CAQAZybL"),
+  },
   alerce: {
     REG: driveFile("1AwruMHQwS94F-sW3HbXDtdtGDWEKHg6e"),
     CLIP: driveFile("1_IuBprZvDEwwYcPKq2Rl_TIfSTwSBkVc"),
@@ -475,6 +526,7 @@ export const ulsArchiveDrive = {
   },
 };
 export const ulsArchiveSizes = {
+  rauli_02: { REG: "1.2G", CLIP: "266M", CLIPn: "266M" },
   alerce: { REG: "202M", CLIP: "11M", CLIPn: "11M" },
   lawson_01: { REG: "958M", CLIP: "41M", CLIPn: "41M" },
   roble: { REG: "1.7G", CLIP: "225M", CLIPn: "225M" },
@@ -740,13 +792,13 @@ export const stands = [
     areaHa: 0.16,
     scan: { tls: "2025-02-21", mls: "2025-02", uls: "2025-02-21" },
     sizesGb: { tls: 7.2, mls: 0.38, uls: 8.6 },
-    stages: { raw: "done", normalized: "todo", segmented: "todo" },
+    stages: { raw: "done", normalized: "done", segmented: "todo" },
     files: {
       TLS: ["raw/2025-02-21_rauli_01_0005m_32718.laz"],
       MLS: ["raw/Rauli1_Optimized.laz"],
       ULS: ["raw/campaign_250221_rauli_01/"],
     },
-    products: [],
+    products: ["RAW", "CLIP", "L1", "L2A", "L2B", "L2C", "DTM"],
     experiments: [],
   },
   {
@@ -755,14 +807,14 @@ export const stands = [
     name: "Rauli 02",
     species: "Nothofagus alpina",
     group: "broadleaf",
-    sensors: sensors({ TLS: true, MLS: false, ULS: true }),
+    sensors: sensors({ TLS: true, MLS: true, ULS: true }),
     areaHa: 0.2,
-    scan: { tls: "2025-02-24", mls: null, uls: "2025-02-24" },
-    sizesGb: { tls: 13, mls: 0, uls: 17 },
+    scan: { tls: "2025-02-24", mls: "2025-02", uls: "2025-02-24" },
+    sizesGb: { tls: 13, mls: 0.47, uls: 17 },
     stages: { raw: "done", normalized: "done", segmented: "todo" },
     files: {
       TLS: ["raw/2025-02-24_rauli_02_0005m_32718.laz"],
-      MLS: [],
+      MLS: ["raw/Rauli2_Optimized.las"],
       ULS: ["raw/campaign_250221_rauli_02/"],
     },
     products: ["RAW", "CLIP", "L1", "L2A", "L2B", "L2C", "DTM"],
@@ -859,13 +911,13 @@ export const stands = [
     areaHa: 0.21,
     scan: { tls: "2025-02-26", mls: "2025-02", uls: "2025-02-26" },
     sizesGb: { tls: 13, mls: 0.57, uls: 13 },
-    stages: { raw: "done", normalized: "todo", segmented: "todo" },
+    stages: { raw: "done", normalized: "done", segmented: "todo" },
     files: {
       TLS: ["raw/2025-02-26_nativo_02_0005m_32718.laz"],
       MLS: ["raw/Nativo2_Clean_Optimized.laz"],
       ULS: ["raw/campaign_250226_nativo_02/"],
     },
-    products: [],
+    products: ["RAW", "CLIP", "L1", "L2A", "L2B", "L2C", "DTM"],
     experiments: [],
   },
   {
